@@ -1,0 +1,88 @@
+# Odoo Integration
+
+The timecard system syncs two ways with Odoo (Enterprise), but **SQLite is the
+source of truth**. The bot works fully with Odoo offline; when Odoo is
+unreachable, changes queue and drain later — nothing is lost.
+
+Leave the `ODOO_*` connection variables blank to run entirely offline.
+
+## What maps to what
+
+| Local | Odoo |
+| --- | --- |
+| Clock in / out (`punch_clock`) | `hr.attendance` (check-in / check-out) |
+| Worktime (`work_time`) | `account.analytic.line` (timesheet) |
+| Customer (`customer`) | `res.partner` |
+| Employee (`employee.odooId`) | `hr.employee` (linked via `/linkemployee`) |
+
+## Outbound sync (bot → Odoo)
+
+Every local change enqueues a job in `odoo_outbox`. A background `SyncWorker`
+drains it and writes the returned Odoo ids back onto the local rows. If Odoo is
+down (or unconfigured), rows stay `pending` and retry later.
+
+- Punch in → creates the attendance; punch out → sets check-out.
+- Worktime syncs at **work-end** (with final hours), as a timesheet line.
+- All Odoo HTTP calls are non-blocking (run off the event loop) with timeouts.
+
+## Worktime → project/task selection
+
+When Odoo is connected, starting worktime searches Odoo instead of the local
+customer list:
+
+- **Service** → shows **open Field Service tasks** whose customer matches your
+  search and whose `date_deadline` is within ±`ODOO_TASK_WINDOW_MONTHS` of today.
+  You pick a **task**; the timesheet posts to it.
+- **Construction** → shows the customer's **active projects** (excluding the
+  Field Service and Office projects). You pick a **project**; time posts at
+  project level.
+- **Office** → no search; posts to `ODOO_OFFICE_PROJECT_ID`.
+
+If Odoo is **offline**, the classic local-customer flow is used. If Odoo is
+**online but nothing matches**, you get "no open tasks/projects" and it stops.
+
+Required config: `ODOO_FIELD_SERVICE_PROJECT_ID`, `ODOO_OFFICE_PROJECT_ID`.
+
+## Inbound sync (Odoo → bot): pull-based reconcile
+
+Odoo notifies the bot via a [webhook](Webhooks) that a record changed — sending
+only a **pointer** (`{_id}`). The bot then **pulls that record from Odoo** and
+reconciles it into SQLite. This is deliberate:
+
+- **Echo suppression is free** — if the pulled record already matches local
+  state (because the bot just wrote it), the reconcile is a no-op. No custom
+  Odoo flag, no time-window, no clock-skew races.
+- **The webhook body is never trusted for content** — the bot re-fetches the
+  authoritative data itself.
+- **Self-healing** — a missed webhook just means stale-until-next-touch; a
+  duplicate is harmless.
+
+Jobs are queued in `odoo_inbox` and drained by an `InboxWorker`. Setting
+`ODOO_BOT_UID` (the bot's own Odoo user id) lets it skip echoes before even
+pulling.
+
+## Linking employees
+
+Sync needs each employee tied to their Odoo `hr.employee`:
+
+- `/linkemployee @user <odoo employee>` — links an existing employee.
+- `/addemployee ... odoo_employee:<...>` — links at creation time.
+
+Until linked, that employee's attendance/worktime rows stay `pending`
+(harmless).
+
+## Setup checklist
+
+1. Fill in `ODOO_URL`, `ODOO_DB`, `ODOO_USERNAME`, `ODOO_API_KEY`.
+2. Set `ODOO_FIELD_SERVICE_PROJECT_ID` and `ODOO_OFFICE_PROJECT_ID`.
+3. Create the [webhook automations](Webhooks#setting-it-up-in-odoo) in Odoo.
+4. `/linkemployee` for each employee.
+5. (Optional) `ODOO_BOT_UID` for pre-pull echo skipping.
+
+## Known considerations
+
+- **Construction posts at project level.** If your Odoo requires a *task* on
+  timesheets, it needs to attach to a task in the project instead (one extra
+  lookup) — watch the outbox for `failed` rows.
+- **Service tasks with no `date_deadline`** fall outside the ±month window.
+- The client also lives (in prototype form) in `test env/OdooExternalAPI.py`.

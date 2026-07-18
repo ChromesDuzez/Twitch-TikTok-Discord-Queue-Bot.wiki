@@ -84,17 +84,53 @@ bot's host. Your Odoo URLs then look like
 
 ## Setting it up in Odoo (Enterprise 17+, incl. 19.0+e — no code)
 
-For **each** model (`hr.attendance`, `account.analytic.line`, `res.partner`):
+Create one automation rule per model:
 
 1. Enable developer mode: **Settings → Developer Tools → Activate the developer mode**.
 2. **Settings → Technical → Automation Rules → New**.
-3. **Model**: e.g. *Attendance*. **Trigger**: *On Save* (or On Creation / On Update).
+3. Set **Model**, **Trigger**, and **Watched Fields** per the table below.
 4. **Actions To Do** → add **"Send Webhook Notification"**.
-5. **URL**: the matching endpoint above, including `?token=<your WEBHOOK_TOKEN>`.
+5. **URL**: the matching endpoint, including `?token=<your WEBHOOK_TOKEN>`.
 6. Save.
 
 Odoo sends `{"_id": <record id>}` on the trigger; the bot authenticates the
 token, pulls the record, and reconciles.
+
+### Which models, triggers, and fields
+
+The bot only reads a handful of fields per model (it re-fetches the record, so
+the payload itself is ignored). Scope each automation's **trigger to just those
+fields** so unrelated edits — especially the many custom fields on
+`res.partner` — don't fire needless webhooks.
+
+| Model | Endpoint (`…/webhook/odoo/…`) | Watched fields (all the bot reads) | Used for |
+| --- | --- | --- | --- |
+| `hr.attendance` | `hr.attendance` | `check_in`, `check_out`, `employee_id` | Punch times → `punch_clock` |
+| `account.analytic.line` | `account.analytic.line` | `unit_amount` | Worktime hours → `work_time` |
+| `res.partner` | `res.partner` | `name` (drives `display_name`) | Customer name → `customer` |
+
+### Choosing the trigger
+
+Odoo 19's automation triggers are grouped like this:
+
+- **Timing Conditions** — *based on date field*, *after creation*, *after last update*
+- **Values Updated** — *User is Set*, etc. (field-value conditions)
+- **Custom** — *On Create*, *On Create and edit*, *on deletion*, *on UI change*
+- **External** — *on Webhook* (not used here)
+
+**Recommended: “On Create and edit”, with Watched Fields set to the columns
+above.** This fires when a record is created and when one of the fields the bot
+cares about is edited — nothing else.
+
+Why not *after last update*? It fires on **any** field change, so every edit to
+an unrelated custom field would trigger a webhook and a pull. Field-scoping
+avoids that. And because the reconcile is idempotent (an unrelated change
+reconciles to a no-op), scoping is purely an efficiency optimization — there's
+no correctness risk if a rule occasionally fires more than strictly needed, so
+you don't need a delay.
+
+> Deletions aren't reconciled today (a deleted record just goes stale locally),
+> so you can leave *on deletion* off unless you later want to handle removals.
 
 ## Response codes
 

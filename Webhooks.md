@@ -49,9 +49,14 @@ client IP behind Cloudflare (`CF-Connecting-IP`).
 ## Endpoints (one per model)
 
 ```
+# create / update
 POST /webhook/odoo/res.partner?token=<TOKEN>
 POST /webhook/odoo/hr.attendance?token=<TOKEN>
 POST /webhook/odoo/account.analytic.line?token=<TOKEN>
+# deletion (separate route so the action is unambiguous)
+POST /webhook/odoo/hr.attendance/delete?token=<TOKEN>
+POST /webhook/odoo/account.analytic.line/delete?token=<TOKEN>
+POST /webhook/odoo/res.partner/delete?token=<TOKEN>
 ```
 
 Headers: `Content-Type: application/json`. Body (Odoo's native webhook sends
@@ -106,8 +111,24 @@ fields** so unrelated edits — especially the many custom fields on
 | Model | Endpoint (`…/webhook/odoo/…`) | Watched fields (all the bot reads) | Used for |
 | --- | --- | --- | --- |
 | `hr.attendance` | `hr.attendance` | `check_in`, `check_out`, `employee_id` | Punch times → `punch_clock` |
-| `account.analytic.line` | `account.analytic.line` | `unit_amount` | Worktime hours → `work_time` |
-| `res.partner` | `res.partner` | `name` (drives `display_name`) | Customer name → `customer` |
+| `account.analytic.line` | `account.analytic.line` | `unit_amount`, `x_studio_shift` | Worktime hours → `work_time` (shift link attributes Odoo-created timesheets) |
+| `res.partner` | `res.partner` | `name` (drives `display_name`), `active` | Customer name → `customer`; `active` toggles local archive |
+
+### Deletions & the shift field (requires Odoo Studio)
+
+Deletion support and attributing Odoo-created timesheets rely on a **Studio
+Many2one field `x_studio_shift`** on `account.analytic.line` → `hr.attendance`
+(configurable via `ODOO_SHIFT_FIELD`). **If it doesn't exist (or Studio isn't
+enabled), the `/delete` routes return `503` and deletion support stays off**
+until it does (the bot re-checks periodically).
+
+Add **“on deletion”** automations to the `/delete` endpoints for
+`hr.attendance`, `account.analytic.line`, and `res.partner`; add a `res.partner`
+update automation watching `active` to mirror archiving. Because Discord is the
+source of truth, an Odoo-side attendance/timesheet deletion posts an **admin
+approval** — approve to delete locally, or reject and the bot **re-creates it in
+Odoo**. Customer deletions skip approval (referenced → archived locally,
+unreferenced → removed).
 
 ### Choosing the trigger
 
@@ -129,9 +150,6 @@ reconciles to a no-op), scoping is purely an efficiency optimization — there's
 no correctness risk if a rule occasionally fires more than strictly needed, so
 you don't need a delay.
 
-> Deletions aren't reconciled today (a deleted record just goes stale locally),
-> so you can leave *on deletion* off unless you later want to handle removals.
-
 ## Response codes
 
 | Code | Meaning |
@@ -140,7 +158,7 @@ you don't need a delay.
 | `400` | Missing/invalid integer `_id`, or wrong Content-Type |
 | `401` | Missing or wrong token |
 | `403` | IP allowlist enabled and the source IP isn't allowed |
-| `503` | Token not configured, or TimeTracking cog not loaded |
+| `503` | Token not configured, cog not loaded, or (for `/delete`) the `x_studio_shift` field is missing so deletion support is off |
 
 ## Testing (curl)
 

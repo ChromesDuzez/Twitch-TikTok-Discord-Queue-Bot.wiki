@@ -4,8 +4,8 @@ Developer-facing overview of how the codebase is laid out and how the timecard
 system's data layer works.
 
 - **Release version:** 2.0 (`RELEASE_VERSION`)
-- **DB schema version:** 4 (`TARGET_VERSION`) → file `timetracker.v4.db`
-- **Env schema version:** 1 (`ENV_VERSION`)
+- **DB schema version:** 2 (`TARGET_VERSION`) → file `timetracker.v2.db`
+- **Env schema version:** 2 (`ENV_VERSION`) — kept in lock-step with the DB
 
 ## Module map
 
@@ -50,23 +50,22 @@ autoincrement (no race-prone `MAX(id)+1`).
 
 ### Versioned filenames + auto-upgrade
 The live file is stamped with the schema version: `timetracker.v{N}.db`. On
-startup the bot finds a legacy `timetracker.db` (or an older versioned file),
-**backs it up**, renames it to the current version, and runs migrations in order
-(v1 → v2 → v3 → v4). The test bot uses the `timetracker.test` prefix so it can
-never open the production file.
+startup the bot finds a legacy `timetracker.db` (or any older versioned file),
+**backs it up**, renames it to the current version, and upgrades in one collapsed
+step. This whole V2.0 refactor is **one version** — the pre-refactor database is
+**v1**, the refactored schema is **v2** — kept in lock-step with the `.env`
+version. The test bot uses the `timetracker.test` prefix so it can never open the
+production file.
 
-Migration history:
-
-| Version | Change |
-| --- | --- |
-| 2 | `odooId` columns; `odoo_outbox`; convert `punch_clock`/`work_time` ids to atomic rowid |
-| 3 | `work_time.odooTaskId` / `odooProjectId` (worktime → Odoo project/task) |
-| 4 | `odoo_inbox` queue (pull-based inbound reconcile) |
+The v1 → v2 upgrade adds the `odooId` columns, the `odoo_outbox` / `odoo_inbox`
+sync queues, `work_time` Odoo task/project links, `customer.archived`, the
+`pending_action` approval queue, and rebuilds `punch_clock` / `work_time` ids to
+atomic INTEGER rowids (preserving ids).
 
 ### Tables
 `employee`, `employee_type`, `punch_clock`, `work_time`, `customer`,
-`employee_group`, `group_member`, `schema_version`, `odoo_outbox`, `odoo_inbox`.
-See `schema.sql` for the authoritative definitions.
+`employee_group`, `group_member`, `schema_version`, `odoo_outbox`, `odoo_inbox`,
+`pending_action`. See `schema.sql` for the authoritative definitions.
 
 ## Versioned `.env`
 

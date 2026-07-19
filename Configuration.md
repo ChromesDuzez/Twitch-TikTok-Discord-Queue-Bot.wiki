@@ -75,6 +75,7 @@ See [Webhooks](Webhooks).
 | `ODOO_OFFICE_PROJECT_ID` | Dedicated Office project for office worktime |
 | `ODOO_TASK_WINDOW_MONTHS` | ±months window for the Service open-task search (default 6) |
 | `ODOO_BOT_UID` | (Optional) the bot's Odoo user id, to skip echo webhooks |
+| `ODOO_SHIFT_FIELD` | Studio Many2one on `account.analytic.line` → `hr.attendance` (default `x_studio_shift`). Gates deletion support |
 
 See [Odoo Integration](Odoo-Integration).
 

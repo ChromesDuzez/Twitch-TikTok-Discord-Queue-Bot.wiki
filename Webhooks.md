@@ -243,6 +243,18 @@ consistent convention):
 > you add the file. Until a file exists the embed shows a broken image, so only
 > add the `![…]()` line once the screenshot is committed.
 
+### The `account.analytic.line` rule (worked example)
+
+![account.analytic.line automation rule — trigger, domain, watched fields, and webhook action](images/webhooks/analytic-line-domain.png)
+
+This one rule shows the whole pattern: **Model** = Analytic Line, **Trigger** = On
+create and edit, the **Apply-on Domain** (Project *is set*, Journal Item *is not
+set*, Financial Account *is not set* — which narrows 10 000+ analytic lines down
+to the ~1 300 real timesheets), the **watched fields** (Quantity = `unit_amount`,
+Project, Task, Shift, Partner), and the **Send Webhook Notification** action
+sending just the `_id`. Replicate this shape for the other models with their own
+Domain and endpoint.
+
 ## Response codes
 
 | Code | Meaning |

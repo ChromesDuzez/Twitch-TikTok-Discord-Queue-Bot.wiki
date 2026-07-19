@@ -112,7 +112,7 @@ fields** so unrelated edits — especially the many custom fields on
 | --- | --- | --- | --- |
 | `hr.attendance` | `hr.attendance` | `check_in`, `check_out`, **`employee_id`** | Punch times → `punch_clock`; a create mirrors an Odoo-built shift into a local punch, and `employee_id` re-assigns it |
 | `account.analytic.line` | `account.analytic.line` | `unit_amount`, **`project_id`**, **`task_id`**, **`partner_id`**, **`x_studio_shift`** | Worktime → `work_time`. Each round-trips: hours, category (project), task, customer, and the shift/punch it belongs to. **Not `date`** — the worktime's timestamp is shift-derived, never watched or pulled back |
-| `res.partner` | `res.partner` | `name` (drives `display_name`), `active` | Customer name → `customer`; `active` toggles local archive |
+| `res.partner` | `res.partner` | `name` (the base **Name** field, *not* the computed "Complete Name" — it drives `display_name`), `active` | Customer name → `customer`; `active` toggles local archive |
 
 > **These watched-field lists exist because the bot mirrors admin edits made *in
 > Odoo* back to Discord** (see [What round-trips from Odoo](#what-round-trips-from-odoo)).

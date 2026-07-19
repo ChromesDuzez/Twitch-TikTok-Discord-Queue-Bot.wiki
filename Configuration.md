@@ -15,7 +15,8 @@ The `.env` is **versioned like a database**. On startup `config.migrate_env()`:
 - stamps the new `ENV_VERSION`.
 
 It uses surgical key edits (never a full rewrite), so your secrets are never at
-risk. `ENV_VERSION` stays at **1** for the whole V2.0 release.
+risk. `ENV_VERSION` is **2** for the V2.0 release, kept in lock-step with the DB
+schema version — the pre-refactor `.env` is v1 and is migrated up on first run.
 
 > Some keys are **managed by the bot** and you don't set them by hand:
 > `ENV_VERSION`, `WEBHOOK_TOKEN`, `WEBHOOK_IP_ALLOWLIST`,
@@ -27,7 +28,7 @@ risk. `ENV_VERSION` stays at **1** for the whole V2.0 release.
 | --- | --- |
 | `BOT_TOKEN` | Discord bot token (required) |
 | `BOT_CLIENT_ID` / `BOT_CLIENT_SECRET` | Discord app credentials |
-| `BOT_LOG_ID` | Channel for general bot logs |
+| `BOT_LOG_ID` | Channel for general/infra/webhook logs — the **canonical** general-log channel (see `LOG_CHANNEL_ID` under Logging) |
 | `ENABLE_TIMETRACKING` / `ENABLE_FUN` / `ENABLE_FUNCTIONALITY` | Toggle cogs |
 | `COMPANY_NAME` | Your company (default customer + group names) |
 | `DEBUGGING` | Any value = verbose (DEBUG) console/file logging + test data |
@@ -47,8 +48,9 @@ risk. `ENV_VERSION` stays at **1** for the whole V2.0 release.
 
 | Key | Purpose |
 | --- | --- |
-| `LOG_CHANNEL_ID` | General Discord log channel (falls back to `BOT_LOG_ID`) |
+| `LOG_CHANNEL_ID` | **Alias** for the general log channel — same target as `BOT_LOG_ID`, and **overrides it if both are set**. Redundant; prefer setting `BOT_LOG_ID` alone |
 | `LOG_DISCORD_LEVEL` | Minimum level sent to Discord (default `INFO`) |
+| `LOG_DISCORD_FLUSH_SECONDS` | How often batched Discord log lines are flushed (default 3) |
 | `LOG_FILE` | Rotating log file path (default `logs/bot.log`) |
 | `LOG_MAX_BYTES` | Max size before rotating (default 5 MB) |
 | `LOG_BACKUP_COUNT` | Number of rotated files to keep (default 5) |
@@ -76,6 +78,24 @@ See [Webhooks](Webhooks).
 | `ODOO_TASK_WINDOW_MONTHS` | ±months window for the Service open-task search (default 6) |
 | `ODOO_BOT_UID` | (Optional) the bot's Odoo user id, to skip echo webhooks |
 | `ODOO_SHIFT_FIELD` | Studio Many2one on `account.analytic.line` → `hr.attendance` (default `x_studio_shift`). Gates deletion support |
+
+### Optional `hr.employee` field-name overrides
+
+The employee demographic pull (name / phone / address, Odoo → bot) targets the
+standard Odoo 19 `hr.employee` fields by default. If your Odoo uses different
+field names, override them here **without a code change** — and add the field you
+point at to the `hr.employee` automation's Watched Fields. `name` is always
+`name`. These have working defaults, so they're **not** in `.env.example`; add
+them to `.env` only to override.
+
+| Key | Default (`hr.employee` field) |
+| --- | --- |
+| `ODOO_EMPLOYEE_PHONE_FIELD` | `mobile_phone` |
+| `ODOO_EMPLOYEE_STREET_FIELD` | `private_street` |
+| `ODOO_EMPLOYEE_STREET2_FIELD` | `private_street2` |
+| `ODOO_EMPLOYEE_CITY_FIELD` | `private_city` |
+| `ODOO_EMPLOYEE_STATE_FIELD` | `private_state_id` (Many2one; stored by display name) |
+| `ODOO_EMPLOYEE_ZIP_FIELD` | `private_zip` |
 
 See [Odoo Integration](Odoo-Integration).
 

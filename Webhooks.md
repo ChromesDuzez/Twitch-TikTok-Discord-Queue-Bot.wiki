@@ -255,6 +255,21 @@ Project, Task, Shift, Partner), and the **Send Webhook Notification** action
 sending just the `_id`. Replicate this shape for the other models with their own
 Domain and endpoint.
 
+### The `hr.attendance` rule (worked example)
+
+![hr.attendance automation rule — trigger, watched fields, and webhook action](images/webhooks/hr-attendance-rule.png)
+
+**Model** = Attendance, **Trigger** = On create and edit, **no Domain** (every
+attendance is relevant, so "Apply on" stays all records), **watched fields** =
+Check In, Check Out, Employee, action = Send Webhook Notification to
+`…/webhook/odoo/hr.attendance?token=…` sending just the `_id`.
+
+> **Delete rules use a different URL.** The matching "On deletion" rule for each
+> model must post to the **`/delete`** endpoint —
+> `…/webhook/odoo/<model>/delete?token=…` — *not* the base URL above. A deletion
+> sent to the base URL is treated as an update, the bot finds the record already
+> gone, and the delete/approval/restore flow never runs.
+
 ## Response codes
 
 | Code | Meaning |

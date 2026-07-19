@@ -209,6 +209,40 @@ reconciles to a no-op), scoping is purely an efficiency optimization — there's
 no correctness risk if a rule occasionally fires more than strictly needed, so
 you don't need a delay.
 
+## Reference: automation-rule screenshots
+
+Screenshots of the actual Odoo automation rules live in the wiki repo under
+`images/webhooks/`, so setting these up again (or onboarding another admin) is a
+matter of matching the pictures. Two ways to add one:
+
+- **Web UI (quickest):** open this page on GitHub → **Edit**, drag the image into
+  the editor. GitHub uploads it and inserts a link for you.
+- **Committed (version-controlled, preferred for reference):** drop the `.png`
+  into `images/webhooks/` using the filename below and embed it with a relative
+  path, then push the wiki repo. Embed syntax:
+
+  ```markdown
+  ![hr.attendance rule](images/webhooks/hr-attendance-rule.png)
+  ```
+
+Suggested shots and filenames (capture whatever's useful; these are just a
+consistent convention):
+
+| What to capture | Filename |
+| --- | --- |
+| `hr.attendance` rule — Trigger + Watched Fields | `images/webhooks/hr-attendance-rule.png` |
+| `hr.attendance` — the Webhook action (URL with `?token=`) | `images/webhooks/hr-attendance-action.png` |
+| `account.analytic.line` rule — Trigger + Watched Fields | `images/webhooks/analytic-line-rule.png` |
+| `account.analytic.line` — the **Domain** (Project set / no journal item / no financial account) | `images/webhooks/analytic-line-domain.png` |
+| `res.partner` rule — Trigger + Watched Fields | `images/webhooks/res-partner-rule.png` |
+| `res.partner` — the **Domain** (`customer_rank > 0`) | `images/webhooks/res-partner-domain.png` |
+| The **on-deletion** rules (attendance / analytic line / partner) | `images/webhooks/delete-rules.png` |
+| The `active` **archive** rule on `res.partner` | `images/webhooks/res-partner-archive.png` |
+
+> Paste each embed directly beneath its row (or in the relevant section above) as
+> you add the file. Until a file exists the embed shows a broken image, so only
+> add the `![…]()` line once the screenshot is committed.
+
 ## Response codes
 
 | Code | Meaning |

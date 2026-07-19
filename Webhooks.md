@@ -270,6 +270,27 @@ Check In, Check Out, Employee, action = Send Webhook Notification to
 > sent to the base URL is treated as an update, the bot finds the record already
 > gone, and the delete/approval/restore flow never runs.
 
+### Delete rules (on-deletion → the `/delete` endpoint)
+
+Each model also needs an **On deletion** rule whose action posts to that model's
+**`/delete`** route. Everything else is the same as the create/edit rule — the
+token, the `_id`-only payload — the only differences are **Trigger = On deletion**
+and the URL path ending in **`/delete`**.
+
+![hr.attendance delete rule (…/webhook/odoo/hr.attendance/delete)](images/webhooks/hr-attendance-delete.png)
+
+![account.analytic.line delete rule (…/webhook/odoo/account.analytic.line/delete)](images/webhooks/analytic-line-delete.png)
+
+![res.partner delete rule (…/webhook/odoo/res.partner/delete)](images/webhooks/res-partner-delete.png)
+
+The **Domain carries over** from each create/edit rule so approval prompts only
+fire for records the bot tracks: the analytic-line delete keeps the
+Project-set / no-journal-item / no-financial-account filter, and the res.partner
+delete keeps `Customer Rank > 0`. `hr.attendance` needs no domain. Recall that
+attendance and analytic-line deletions post an **admin approval** in Discord
+(Discord is the source of truth), while customer deletions archive-or-remove
+directly.
+
 ## Response codes
 
 | Code | Meaning |

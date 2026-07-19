@@ -112,7 +112,7 @@ fields** so unrelated edits — especially the many custom fields on
 | --- | --- | --- | --- |
 | `hr.attendance` | `hr.attendance` | `check_in`, `check_out`, **`employee_id`** | Punch times → `punch_clock`; a create mirrors an Odoo-built shift into a local punch, and `employee_id` re-assigns it |
 | `account.analytic.line` | `account.analytic.line` | `unit_amount`, **`project_id`**, **`task_id`**, **`partner_id`**, **`x_studio_shift`** | Worktime → `work_time`. Each round-trips: hours, category (project), task, customer, and the shift/punch it belongs to. **Not `date`** — the worktime's timestamp is shift-derived, never watched or pulled back |
-| `res.partner` | `res.partner` | `name` (the base **Name** field, *not* the computed "Complete Name" — it drives `display_name`), `active` | Customer name → `customer`; `active` toggles local archive |
+| `res.partner` | `res.partner` | `name` (the base **Name** field, *not* the computed "Complete Name" — it drives `display_name`), `active`, and `customer_rank` (catches a contact promoted to a customer) | Customer name → `customer`; `active` toggles local archive |
 
 > **These watched-field lists exist because the bot mirrors admin edits made *in
 > Odoo* back to Discord** (see [What round-trips from Odoo](#what-round-trips-from-odoo)).
@@ -133,7 +133,7 @@ identically.
 | Model | Domain (what to match) | Domain expression | Why it matters |
 | --- | --- | --- | --- |
 | `account.analytic.line` | Project **is set**, Journal Item **not set**, Financial Account **not set** | `[("project_id", "!=", False), ("move_line_id", "=", False), ("general_account_id", "=", False)]` | `account.analytic.line` backs timesheets **and** accounting cost/revenue postings, expenses, and other analytic entries. Only a genuine project **timesheet** has a project with no journal-item / financial-account linkage. Without the filter, every accounting posting fires the webhook; the bot pulls it, finds no `x_studio_shift` link, and skips it — many pointless round-trips. |
-| `res.partner` | Is a **customer** | `[("customer_rank", ">", 0)]` | `res.partner` holds contacts, vendors, companies, and portal users — most of which aren't customers you clock work against. `customer_rank > 0` is Odoo's standard "this partner is a customer" flag and cuts the firing set to just the records that map to a local `customer` row. |
+| `res.partner` | Is a **customer** — put this on **Apply on** (not Before Update Domain) and tick **Include archived** | `[("customer_rank", ">", 0)]` | `res.partner` holds contacts, vendors, companies, and portal users — most of which aren't customers you clock work against. `customer_rank > 0` is Odoo's standard "this partner is a customer" flag and cuts the firing set to just the records that map to a local `customer` row. It must be on **Apply on** so it also filters *creates*; **Include archived** lets an archive (`active` → False) still match and fire. |
 | `hr.attendance` | *(none required)* | `[]` | `hr.attendance` is a dedicated model — every record is a punch the bot may care about, so no Domain is needed. In a multi-company / multi-department setup you *may* narrow it, e.g. `[("employee_id.department_id", "=", <dept id>)]`. |
 
 **About the analytic-line field names.** In the Domain editor the three leaves
@@ -263,6 +263,24 @@ Domain and endpoint.
 attendance is relevant, so "Apply on" stays all records), **watched fields** =
 Check In, Check Out, Employee, action = Send Webhook Notification to
 `…/webhook/odoo/hr.attendance?token=…` sending just the `_id`.
+
+### The `res.partner` rule (worked example)
+
+![res.partner automation rule — Apply-on domain (Customer Rank > 0, Include archived), watched fields, and webhook action](images/webhooks/res-partner-rule.png)
+
+**Model** = Contact, **Trigger** = On create and edit, **Apply-on Domain** =
+`Customer Rank > 0` with **Include archived** ticked, **watched fields** = Active,
+Name, Customer Rank, action → `…/webhook/odoo/res.partner?token=…`. Two subtleties
+this rule gets right:
+
+- The domain lives on **Apply on** (not "Before Update Domain") so it filters
+  **creates** too — otherwise every partner created in Odoo (vendors, child
+  contacts) would fire and be mirrored as a local customer.
+- **Include archived** is on so that *archiving* a customer (`active` → False)
+  still matches the domain and fires; without it Odoo's default active filter
+  drops the just-archived record and the bot never hides it locally.
+- Watching **Customer Rank** additionally catches a contact *promoted* to a
+  customer (rank 0 → >0), which mirrors it in as a new customer.
 
 > **Delete rules use a different URL.** The matching "On deletion" rule for each
 > model must post to the **`/delete`** endpoint —

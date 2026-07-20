@@ -32,7 +32,17 @@ On first startup the bot:
    ones), backing it up first. See [Configuration](Configuration#versioned-env).
 3. **Generates a `WEBHOOK_TOKEN`** if the timecard integration is enabled.
 4. **Creates / migrates the timecard database** (`timetracker.v{N}.db`), backing
-   up any older database first.
+   up any older database first. Existing data is **preserved** through the
+   upgrade, and a timestamped `*.db.backup_*` copy of the pre-upgrade database is
+   kept next to it.
+
+> **The bot pauses after an upgrade.** Whenever a `.env` is freshly created, new
+> `.env` keys are added, or the database is migrated, the bot performs those
+> changes and then **stops before connecting**, logging exactly what changed. This
+> is your chance to fill in / review new settings (e.g. a new Odoo field or channel
+> id). Review them, then **start the bot again** — the second run finds everything
+> current and runs normally. (Runtime files — the live `*.db`, its `*.db-wal` /
+> `*.db-shm` WAL sidecars, and the backups — are git-ignored.)
 
 So the minimum to start is: fill in `BOT_TOKEN` (and `BOT_LOG_ID`) in `.env`,
 then run:

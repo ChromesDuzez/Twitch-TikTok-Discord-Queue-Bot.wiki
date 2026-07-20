@@ -114,7 +114,7 @@ fields** so unrelated edits — especially the many custom fields on
 | `hr.attendance` | `hr.attendance` | `check_in`, `check_out`, **`employee_id`** | Punch times → `punch_clock`; a create mirrors an Odoo-built shift into a local punch, and `employee_id` re-assigns it |
 | `account.analytic.line` | `account.analytic.line` | `unit_amount`, **`project_id`**, **`task_id`**, **`partner_id`**, **`x_studio_shift`** | Worktime → `work_time`. Each round-trips: hours, category (project), task, customer, and the shift/punch it belongs to. **Not `date`** — the worktime's timestamp is shift-derived, never watched or pulled back |
 | `res.partner` | `res.partner` | `name` (the base **Name** field, *not* the computed "Complete Name" — it drives `display_name`), `active`, and `customer_rank` (catches a contact promoted to a customer) | Customer name → `customer`; `active` toggles local archive |
-| `hr.employee` | `hr.employee` | `active`, and (for the demographic pull) `name`, `private_phone`, `private_street`, `private_street2`, `private_city`, `private_state_id`, `private_zip` | `active` archives/reactivates the linked employee (removes/keeps their Discord clock, history kept); the rest are pulled **one-way Odoo → bot** to keep the weekly report's name/phone/address current. No Domain needed — only employees linked via `odooId` are affected |
+| `hr.employee` | `hr.employee` | **Watch** `active`, `name`, `private_phone`. The address (`private_street`, `private_street2`, `private_city`, `private_state_id`, `private_zip`) is **read on the pull** but usually **can't be watched** — it's a non-stored related field, so it syncs whenever a watched field changes | `active` archives/reactivates the linked employee (removes/keeps their Discord clock, history kept); `name`/phone/address are pulled **one-way Odoo → bot** to keep the weekly report current. No Domain needed — only employees linked via `odooId` are affected |
 
 > **These watched-field lists exist because the bot mirrors admin edits made *in
 > Odoo* back to Discord** (see [What round-trips from Odoo](#what-round-trips-from-odoo)).
@@ -335,10 +335,20 @@ no delete rule). No Domain — only employees linked via `odooId` are affected.
 
 This shot watches **Active, Employee Name, Private Phone** — note the phone is
 `private_phone`, which is the code default (it pairs with the private address).
-**To also sync address edits**, add the private-address fields to Watched Fields:
-`private_street`, `private_street2`, `private_city`, `private_state_id`,
-`private_zip`. (Without them, an address change still syncs the next time name /
-phone / active is edited — it just won't fire on an address-only edit.)
+
+> **Why the private *address* fields aren't in the watched list.** On
+> `hr.employee` the private address (`private_street`, `private_city`, …) is
+> usually a **non-stored related field** — the real data lives on a linked
+> private-address contact (`res.partner`), so the write lands there, not on the
+> employee. Odoo's "When updating" list only offers **stored** fields, so those
+> address fields typically **can't be selected** (that's also why `private_phone`,
+> which *is* stored, shows up but the address fields don't). To confirm: dev mode →
+> **Settings → Technical → Models → `hr.employee` → Fields**, open `private_street`,
+> and check the **Stored** box. This is expected and harmless: the bot still
+> **reads** the address on every pull (Odoo computes related fields on read), so it
+> syncs whenever `name` / `private_phone` / `active` is edited — you just can't
+> trigger on an *address-only* edit. Leaving the address out of the watched list is
+> the correct setup.
 
 ## Response codes
 

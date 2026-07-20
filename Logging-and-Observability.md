@@ -15,8 +15,8 @@ Every log record fans out to:
 1. **Console** — `DEBUG` when `DEBUGGING` is set, otherwise `INFO`.
 2. **Rotating file** — `LOG_FILE` (default `logs/bot.log`), capped at
    `LOG_MAX_BYTES` (5 MB) with `LOG_BACKUP_COUNT` (5) rollovers, so the log can't
-   grow unbounded. The file always captures full `DEBUG` detail for
-   troubleshooting.
+   grow unbounded. Captures full `DEBUG` detail by default (`LOG_FILE_LEVEL`; set
+   `INFO` to make the file quieter).
 3. **Discord channels** — batched and non-blocking (coalesces lines under
    Discord's 2000-char limit, flushes every few seconds).
 
@@ -32,24 +32,23 @@ cross-posting.
 
 ## Log levels
 
-There are **two independent verbosity knobs** — this is the bit that trips people
-up, so here it is plainly:
+There are **three independent verbosity knobs — one per sink**. This is the bit
+that trips people up, so here it is plainly. Severities go low → high:
+`DEBUG` < `INFO` < `WARNING` < `ERROR`; a sink shows the level you pick **plus
+everything above it**, hiding anything below.
 
-- **`LOG_DISCORD_LEVEL`** controls the **Discord** channels only. Severities go
-  low → high: `DEBUG` < `INFO` < `WARNING` < `ERROR`. The bot posts the level you
-  pick **plus everything above it**, and hides anything below. Default `INFO`
-  (info + warnings + errors post; debug is hidden). Set `WARNING` for a channel
-  that stays silent until something actually goes wrong.
-- **`DEBUGGING`** is a *separate* on/off switch for the **console + rotating
-  file**. Set it (any value) and they capture full `DEBUG` detail; leave it empty
-  and they sit at `INFO`. It has **no effect on Discord**.
+- **`LOG_DISCORD_LEVEL`** → the **Discord** channels. Default `INFO` (info +
+  warnings + errors post; debug hidden). Set `WARNING` for a channel that stays
+  silent until something goes wrong.
+- **`LOG_FILE_LEVEL`** → the **rotating file**. **`DEBUG` by default**, so the
+  file is your full troubleshooting record; set `INFO` to make it quieter.
+- **`DEBUGGING`** → the **console** on/off switch: set (any value) → `DEBUG`,
+  empty → `INFO`.
 
-That's what "console/file follow `DEBUGGING`" meant: the file/console verbosity is
-decided by `DEBUGGING`, **not** by `LOG_DISCORD_LEVEL`. They're deliberately
-decoupled so the **file** can keep verbose `DEBUG` detail for troubleshooting
-while the **Discord** channel stays a quiet `INFO`/`WARNING` feed — flipping on
-`DEBUGGING` for a deep dive won't flood Discord, and raising `LOG_DISCORD_LEVEL`
-won't cost you file detail.
+They're decoupled on purpose: the **file** keeps verbose `DEBUG` detail for
+troubleshooting while the **Discord** channel stays a quiet `INFO`/`WARNING` feed
+and the **console** follows whatever you're doing interactively — so turning one
+up never floods another.
 
 | Level | What it means here | Examples |
 | --- | --- | --- |

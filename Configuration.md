@@ -50,6 +50,7 @@ schema version — the pre-refactor `.env` is v1 and is migrated up on first run
 | --- | --- |
 | `LOG_DISCORD_LEVEL` | Minimum severity mirrored to Discord: `DEBUG` < `INFO` < `WARNING` < `ERROR` (default `INFO`). **Discord only** — the console/file verbosity is a separate knob set by `DEBUGGING`. See [Log levels](Logging-and-Observability#log-levels) |
 | `LOG_DISCORD_FLUSH_SECONDS` | How often batched Discord log lines are flushed (default 3) |
+| `LOG_FILE_LEVEL` | Minimum severity written to the **rotating file** (default `DEBUG`). Independent of `DEBUGGING`/Discord — set `INFO` for a quieter file |
 | `LOG_FILE` | Rotating log file path (default `logs/bot.log`) |
 | `LOG_MAX_BYTES` | Max size before rotating (default 5 MB) |
 | `LOG_BACKUP_COUNT` | Number of rotated files to keep (default 5) |

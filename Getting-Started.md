@@ -18,8 +18,10 @@ python -m venv discord-bot-venv
 pip install -r requirements.txt
 ```
 
-Helper scripts are included: `install-bot.ps1` / `install-bot.sh` and
-`start-bot.ps1` / `start-bot.sh` / `start.bat`.
+Helper scripts do the above for you: run **`install-bot`** once (`.ps1` on
+Windows, `.sh` on macOS/Linux) to create `discord-bot-venv` and install
+`requirements.txt`, then **`start-bot`** each time to activate the venv and launch
+the bot.
 
 ## First run — the bot bootstraps itself
 

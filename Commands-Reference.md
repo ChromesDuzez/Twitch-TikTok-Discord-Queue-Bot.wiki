@@ -7,8 +7,9 @@ All commands are Discord **slash commands**. Timecard admin commands require the
 
 | Command | Description |
 | --- | --- |
-| `/addemployee name phonenumber addressline1 city state zip [addressline2] [user] [payrate] [employeetype] [odoo_employee]` | Add an employee. `user` attaches a different Discord user; `odoo_employee` links to Odoo. |
-| `/linkemployee user odoo_employee` | Link an existing employee to their Odoo `hr.employee`. |
+| `/addemployee name phonenumber addressline1 city state zip [addressline2] [user] [payrate] [employeetype] [odoo_employee]` | Add an employee. `user` attaches a different Discord user; `odoo_employee` links to Odoo (autocomplete lists **unlinked** Odoo employees by name). |
+| `/linkemployee user odoo_employee` | Link an existing employee to their Odoo `hr.employee`. `odoo_employee` is an autocomplete of **unlinked** Odoo employees — start typing a name and pick one. Linking is **one-to-one**; a taken Odoo employee is refused. |
+| `/unlinkemployee user` | Remove an employee's Odoo link (frees that Odoo employee to be linked again). New punches won't sync until re-linked; existing synced data is untouched. |
 | `/addcustomer name` | Add a customer (also queued to Odoo as a partner when connected). |
 | `/editcustomer newname [id] [name]` | Rename a customer by id or name. |
 

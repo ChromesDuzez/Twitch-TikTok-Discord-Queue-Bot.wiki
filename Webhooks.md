@@ -114,7 +114,7 @@ fields** so unrelated edits — especially the many custom fields on
 | `hr.attendance` | `hr.attendance` | `check_in`, `check_out`, **`employee_id`** | Punch times → `punch_clock`; a create mirrors an Odoo-built shift into a local punch, and `employee_id` re-assigns it |
 | `account.analytic.line` | `account.analytic.line` | `unit_amount`, **`project_id`**, **`task_id`**, **`partner_id`**, **`x_studio_shift`** | Worktime → `work_time`. Each round-trips: hours, category (project), task, customer, and the shift/punch it belongs to. **Not `date`** — the worktime's timestamp is shift-derived, never watched or pulled back |
 | `res.partner` | `res.partner` | `name` (the base **Name** field, *not* the computed "Complete Name" — it drives `display_name`), `active`, and `customer_rank` (catches a contact promoted to a customer) | Customer name → `customer`; `active` toggles local archive |
-| `hr.employee` | `hr.employee` | `active`, and (for the demographic pull) `name`, `mobile_phone`, `private_street`, `private_street2`, `private_city`, `private_state_id`, `private_zip` | `active` archives/reactivates the linked employee (removes/keeps their Discord clock, history kept); the rest are pulled **one-way Odoo → bot** to keep the weekly report's name/phone/address current. No Domain needed — only employees linked via `odooId` are affected |
+| `hr.employee` | `hr.employee` | `active`, and (for the demographic pull) `name`, `private_phone`, `private_street`, `private_street2`, `private_city`, `private_state_id`, `private_zip` | `active` archives/reactivates the linked employee (removes/keeps their Discord clock, history kept); the rest are pulled **one-way Odoo → bot** to keep the weekly report's name/phone/address current. No Domain needed — only employees linked via `odooId` are affected |
 
 > **These watched-field lists exist because the bot mirrors admin edits made *in
 > Odoo* back to Discord** (see [What round-trips from Odoo](#what-round-trips-from-odoo)).
@@ -180,7 +180,7 @@ idempotent, so a redundant webhook is a harmless no-op. (Employee
 they're pulled **one-way from Odoo** and never pushed back.)
 
 > **Employee field-name overrides (optional).** The `hr.employee` demographic pull
-> defaults to the standard Odoo 19 fields — `mobile_phone`, `private_street`,
+> defaults to the standard Odoo 19 fields — `private_phone`, `private_street`,
 > `private_street2`, `private_city`, `private_state_id`, `private_zip` (`name` is
 > always `name`). Override them without a code change via env vars
 > (`ODOO_EMPLOYEE_PHONE_FIELD`, `ODOO_EMPLOYEE_STREET_FIELD`,
@@ -323,6 +323,22 @@ delete keeps `Customer Rank > 0`. `hr.attendance` needs no domain. Recall that
 attendance and analytic-line deletions post an **admin approval** in Discord
 (Discord is the source of truth), while customer deletions archive-or-remove
 directly.
+
+### The `hr.employee` rule (worked example)
+
+![hr.employee automation rule — On create and edit, Apply-on all records with Include archived, watched fields, webhook action](images/webhooks/hr-employee-rule.png)
+
+**Model** = Employee, **Trigger** = On create and edit, **Apply on** = all records
+with **Include archived** ticked (so a termination — `active` → False — still
+matches and fires), action → `…/webhook/odoo/hr.employee?token=…` (archive-only,
+no delete rule). No Domain — only employees linked via `odooId` are affected.
+
+This shot watches **Active, Employee Name, Private Phone** — note the phone is
+`private_phone`, which is the code default (it pairs with the private address).
+**To also sync address edits**, add the private-address fields to Watched Fields:
+`private_street`, `private_street2`, `private_city`, `private_state_id`,
+`private_zip`. (Without them, an address change still syncs the next time name /
+phone / active is edited — it just won't fire on an address-only edit.)
 
 ## Response codes
 

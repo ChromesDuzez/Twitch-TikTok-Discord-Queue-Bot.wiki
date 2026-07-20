@@ -28,7 +28,7 @@ schema version — the pre-refactor `.env` is v1 and is migrated up on first run
 | --- | --- |
 | `BOT_TOKEN` | Discord bot token (required) |
 | `BOT_CLIENT_ID` / `BOT_CLIENT_SECRET` | Discord app credentials |
-| `BOT_LOG_ID` | Channel for general/infra/webhook logs — the **canonical** general-log channel (see `LOG_CHANNEL_ID` under Logging) |
+| `BOT_LOG_ID` | Channel for general/infra/webhook logs — Discord logs mirror here |
 | `ENABLE_TIMETRACKING` / `ENABLE_FUN` / `ENABLE_FUNCTIONALITY` | Toggle cogs |
 | `COMPANY_NAME` | Your company (default customer + group names) |
 | `DEBUGGING` | Any value = verbose (DEBUG) console/file logging + test data |
@@ -48,8 +48,7 @@ schema version — the pre-refactor `.env` is v1 and is migrated up on first run
 
 | Key | Purpose |
 | --- | --- |
-| `LOG_CHANNEL_ID` | **Alias** for the general log channel — same target as `BOT_LOG_ID`, and **overrides it if both are set**. Redundant; prefer setting `BOT_LOG_ID` alone |
-| `LOG_DISCORD_LEVEL` | Minimum level sent to Discord (default `INFO`) |
+| `LOG_DISCORD_LEVEL` | Minimum severity mirrored to Discord: `DEBUG` < `INFO` < `WARNING` < `ERROR` (default `INFO`). **Discord only** — the console/file verbosity is a separate knob set by `DEBUGGING`. See [Log levels](Logging-and-Observability#log-levels) |
 | `LOG_DISCORD_FLUSH_SECONDS` | How often batched Discord log lines are flushed (default 3) |
 | `LOG_FILE` | Rotating log file path (default `logs/bot.log`) |
 | `LOG_MAX_BYTES` | Max size before rotating (default 5 MB) |
@@ -90,7 +89,7 @@ them to `.env` only to override.
 
 | Key | Default (`hr.employee` field) |
 | --- | --- |
-| `ODOO_EMPLOYEE_PHONE_FIELD` | `mobile_phone` |
+| `ODOO_EMPLOYEE_PHONE_FIELD` | `private_phone` |
 | `ODOO_EMPLOYEE_STREET_FIELD` | `private_street` |
 | `ODOO_EMPLOYEE_STREET2_FIELD` | `private_street2` |
 | `ODOO_EMPLOYEE_CITY_FIELD` | `private_city` |

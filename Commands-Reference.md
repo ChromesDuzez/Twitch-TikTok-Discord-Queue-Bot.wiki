@@ -19,6 +19,7 @@ All commands are Discord **slash commands**. Timecard admin commands require the
 | --- | --- |
 | `/createclock user [channel]` | Post a persistent time-clock message for a user. |
 | `/deleteclock user` | Delete a user's time-clock message. |
+| `/refreshclock` | **(any employee, self)** Re-render your own clock from DB state if the display looks stuck; re-creates the message if it went missing. There's also a **🔄 Refresh button** on every clock for one-click fixes. |
 
 Clock message **buttons** (not slash commands): Clock-In, Clock-Out, Start
 Construction/Service/Office, End Work (Now/Custom), and the Ignoring-Lunch-Break

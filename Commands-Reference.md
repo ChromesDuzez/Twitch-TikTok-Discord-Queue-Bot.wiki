@@ -14,6 +14,8 @@ All commands are Discord **slash commands**. Timecard admin commands require the
 | `/linkcustomer customer odoo_partner` | Manually link a local customer to an Odoo partner. Both autocomplete (**unlinked** local customers ↔ **unlinked** Odoo customers). One-to-one; a taken partner is refused. |
 | `/unlinkcustomer customer` | Remove a customer's Odoo link (autocompletes **linked** customers). |
 | `/unlinkedcustomers` | List local customers not yet linked to an Odoo partner. |
+| `/mytimecard [week_end_date]` | **(any employee, self)** DMs you your own timecard for a week (defaults to the most recent Saturday). Ephemeral fallback if your DMs are closed. |
+| `/timecardrange start_date end_date [employee_group]` | Report over a custom date range (up to 1 year) as one workbook — each employee's sheet stacks every day in the range. Defaults to all employees; posts to the reports channel. |
 | `/addcustomer name` | Add a customer (also queued to Odoo as a partner when connected). |
 | `/editcustomer newname [id] [name]` | Rename a customer by id or name. |
 

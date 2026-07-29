@@ -10,6 +10,10 @@ All commands are Discord **slash commands**. Timecard admin commands require the
 | `/addemployee name phonenumber addressline1 city state zip [addressline2] [user] [payrate] [employeetype] [odoo_employee]` | Add an employee. `user` attaches a different Discord user; `odoo_employee` links to Odoo (autocomplete lists **unlinked** Odoo employees by name). |
 | `/linkemployee user odoo_employee` | Link an existing employee to their Odoo `hr.employee`. `user` autocompletes with local employees **not yet linked**; `odoo_employee` autocompletes with **unlinked** Odoo employees. Linking is **one-to-one**; a taken Odoo employee is refused. |
 | `/unlinkemployee user` | Remove an employee's Odoo link (frees that Odoo employee to be linked again). `user` autocompletes with the **currently-linked** local employees (shown as "Name (Odoo #id)"). New punches won't sync until re-linked; existing synced data is untouched. |
+| `/synccustomers` | One-time go-live helper: auto-links local customers to Odoo partners by **exact name** (one Odoo fetch, matched in memory). Reports how many linked vs. still unlinked (ambiguous / no match). One-to-one; skips archived + already-linked. |
+| `/linkcustomer customer odoo_partner` | Manually link a local customer to an Odoo partner. Both autocomplete (**unlinked** local customers ↔ **unlinked** Odoo customers). One-to-one; a taken partner is refused. |
+| `/unlinkcustomer customer` | Remove a customer's Odoo link (autocompletes **linked** customers). |
+| `/unlinkedcustomers` | List local customers not yet linked to an Odoo partner. |
 | `/addcustomer name` | Add a customer (also queued to Odoo as a partner when connected). |
 | `/editcustomer newname [id] [name]` | Rename a customer by id or name. |
 

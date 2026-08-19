@@ -29,6 +29,9 @@ All commands are Discord **slash commands**. Timecard admin commands require the
 | `/addpunch employee clock_in [clock_out] [approved]` | Manually add a punch (e.g. a missed clock-in). Times are `YYYY-MM-DD HH:MM`; leave `clock_out` blank for an open punch. Works with or without Odoo. |
 | `/editpunch punch [clock_in] [clock_out] [approved]` | Fix an existing punch's clock-in/out time or approval. `punch` autocompletes recent punches ("Name · MM-DD HH:MM→out (#id)"). |
 | `/deletepunch punch` | Delete a punch and its worktime (FK-safe cascade), with a confirmation showing how many worktime entries go with it. |
+| `/addworktime punch worktype hours [customer]` | Add a worktime entry to a punch. `customer` required for Construction/Service, ignored for Office. Local-only (not pushed to Odoo). |
+| `/editworktime worktime [worktype] [hours] [customer]` | Edit a worktime's type, hours, or customer (autocomplete of recent entries). |
+| `/deleteworktime worktime` | Delete a single worktime entry (cascades an Odoo delete if it was synced). |
 
 Clock message **buttons** (not slash commands): Clock-In, Clock-Out, Start
 Construction/Service/Office, End Work (Now/Custom), and the Ignoring-Lunch-Break

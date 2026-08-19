@@ -49,13 +49,18 @@ Async `aiosqlite`, all queries parameterized, WAL mode. Inserts use SQLite rowid
 autoincrement (no race-prone `MAX(id)+1`).
 
 ### Versioned filenames + auto-upgrade
-The live file is stamped with the schema version: `timetracker.v{N}.db`. On
-startup the bot finds a legacy `timetracker.db` (or any older versioned file),
-**backs it up**, renames it to the current version, and upgrades in one collapsed
-step. This whole V2.0 refactor is **one version** — the pre-refactor database is
+All db files live under **`database/`** so the live file is obvious. The live file
+is stamped with the schema version — `database/timetracker.v{N}.db` (+ its WAL
+sidecars) — and superseded versions plus timestamped backups go in
+**`database/archive/`**. On startup the bot finds a legacy `timetracker.db` (or any
+older versioned file) in `database/` or the run-dir root, **backs it up** to the
+archive, moves it to the current version name, and upgrades in one collapsed step;
+a same-version file just being relocated into `database/` is moved without a backup
+or the review pause. Any leftover old versions/backups are then swept into the
+archive. This whole V2.0 refactor is **one version** — the pre-refactor database is
 **v1**, the refactored schema is **v2** — kept in lock-step with the `.env`
-version. The test bot uses the `timetracker.test` prefix so it can never open the
-production file.
+version. The test bot uses the `timetracker.test` prefix (its own file in
+`database/`) so a prod run and a test run never touch each other's db.
 
 The v1 → v2 upgrade adds the `odooId` columns, the `odoo_outbox` / `odoo_inbox`
 sync queues, `work_time` Odoo task/project links, `customer.archived`, the

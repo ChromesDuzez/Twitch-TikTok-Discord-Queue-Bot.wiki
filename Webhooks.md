@@ -9,24 +9,32 @@ The webhook server runs only when `ENABLE_TIMETRACKING=true`.
 
 > This page mirrors `WEBHOOK_GUIDE.md` in the repo.
 
-## Why there's no HMAC signing
+## Why we don't cryptographically sign the messages
 
-The payload never carries data the bot trusts — it's a pointer the bot
-re-fetches authoritatively. So:
+A common way to secure a webhook is to have the sender attach a cryptographic
+signature to each message (often called *HMAC signing*) that the receiver checks.
+We don't need that here, because the message Odoo sends never contains any data the
+bot trusts. It's just a pointer — a record id — and the bot turns around and fetches
+that record from Odoo itself over the authenticated connection. So:
 
-- **The model comes from the URL, not the body.** There's one endpoint per
-  model; the only thing read from the payload is an integer `_id`. A malicious
-  or garbage `_model` value can't do anything because it's never used.
-- **A forged request can't inject data** — worst case it makes the bot do a
-  redundant Odoo read that reconciles to truth (a no-op). Replay is harmless for
-  the same reason.
-- The residual risk is just abuse/DoS, which a shared **token** handles. Odoo-side
-  signing code (which you'd have to maintain) is unnecessary.
+- **The record type comes from the web address, not the message body.** There's a
+  separate address for each Odoo record type, and the only thing read from the
+  message body is the id number. A faked or garbage type value in the body can't do
+  anything, because the bot never reads it.
+- **A forged message can't slip in bad data** — the worst it can do is make the bot
+  re-fetch a record from Odoo and confirm it already matches, which changes nothing.
+  Re-sending the same message is harmless for the same reason.
+- The only real risk left is someone spamming the address to overload it, and a
+  shared secret **token** (below) covers that. Signing would also mean maintaining
+  extra code on the Odoo side — unnecessary here.
 
 ## Authentication
 
 ### Token (required)
-Checked in constant time. Provide it either way:
+The bot checks a shared secret token on every request. (The check is done in a way
+that takes the same amount of time whether the token is right or wrong, so an
+attacker can't guess it character-by-character by measuring how fast the bot
+replies.) Provide the token either way:
 
 - URL query: `...?token=<WEBHOOK_TOKEN>` ← works with Odoo's no-code webhook
 - Header: `X-Webhook-Token: <WEBHOOK_TOKEN>`
@@ -36,10 +44,12 @@ Rotate it anytime with **`/regenwebhooktoken`** — the new value is **not** sho
 in Discord; read it from the server's `.env`, then update your Odoo URLs.
 
 ### IP allowlist (optional, off by default)
-A coarse pre-filter. When enabled (`/webhookallowlist enable`), the bot only
-accepts webhooks from IPs in `WEBHOOK_IP_ALLOWLIST`, which is auto-refreshed with
-the Odoo host's resolved IP(s) each time the bot calls Odoo. It uses the real
-client IP behind Cloudflare (`CF-Connecting-IP`).
+A rough extra filter that only accepts webhooks coming from known IP addresses.
+When enabled (`/webhookallowlist enable`), the bot only accepts webhooks from the
+addresses in `WEBHOOK_IP_ALLOWLIST`, which it refreshes with Odoo's own address
+each time it calls Odoo. When the traffic comes through Cloudflare, the bot reads
+the visitor's true address from the `CF-Connecting-IP` header that Cloudflare adds
+(otherwise it would only see Cloudflare's address).
 
 > ⚠️ With Cloudflare-fronted Odoo hosting, the IP you *connect to* (frontend) may
 > differ from the IP Odoo *sends from* (egress). If enabling the allowlist blocks
@@ -78,9 +88,10 @@ You do **not** need to port-forward. Run a **Cloudflare Zero Trust tunnel**
 hostname forwarding to the bot's local `WEBHOOK_PORT`:
 
 - No inbound ports opened on your network/firewall.
-- **HTTPS is automatic** (Cloudflare terminates TLS), so the `?token=` is
-  encrypted in transit.
-- Cloudflare sets `CF-Connecting-IP` to the real origin (what the IP allowlist checks).
+- **The connection is encrypted automatically** — Cloudflare handles the HTTPS
+  encryption for you, so the `?token=` in the address is protected while in transit.
+- Cloudflare passes along each request's true sending address in a header called
+  `CF-Connecting-IP` — that's the address the optional IP allowlist checks.
 
 Setup: in the Cloudflare Zero Trust dashboard, create a **Tunnel**, add a
 **Public Hostname** (e.g. `hooks.yourdomain.com`) with service
@@ -147,11 +158,10 @@ rule that was already working in the test database.
 
 **Why the same Domain on the `/delete` rule.** If the delete automation is left
 unfiltered, deleting *any* accounting analytic line (or *any* partner) POSTs to
-the `/delete` endpoint. For a record the bot never tracked that's a harmless
-"already gone locally" no-op — but for `hr.attendance` / `account.analytic.line`
-it still posts an **admin approval prompt** before the bot works out it doesn't
-apply. Matching the Domain keeps delete approvals scoped to real
-timesheets/attendances.
+the `/delete` endpoint. For a record the bot never tracked that does nothing (it's
+"already gone locally") — but for `hr.attendance` / `account.analytic.line` it
+still posts an **admin approval prompt** before the bot works out it doesn't apply.
+Matching the Domain keeps delete approvals scoped to real timesheets/attendances.
 
 ### What round-trips from Odoo
 
@@ -174,8 +184,9 @@ sync instead of silently diverging. Reconciled today:
 
 Attribution is still **Discord-first** — work is normally assigned on the clock
 and pushed *out* to Odoo; this inbound mirroring is the safety net for changes
-that originate in Odoo. Every reconcile re-fetches the authoritative record and is
-idempotent, so a redundant webhook is a harmless no-op. (Employee
+that originate in Odoo. Every time a webhook fires, the bot re-fetches the current
+record and applies it; if nothing actually changed, it simply does nothing — so a
+duplicate or unnecessary webhook does no harm. (Employee
 **name/phone/address** are the exception to Discord-first: HR owns those, so
 they're pulled **one-way from Odoo** and never pushed back.)
 
@@ -217,12 +228,12 @@ Odoo 19's automation triggers are grouped like this:
 above.** This fires when a record is created and when one of the fields the bot
 cares about is edited — nothing else.
 
-Why not *after last update*? It fires on **any** field change, so every edit to
-an unrelated custom field would trigger a webhook and a pull. Field-scoping
-avoids that. And because the reconcile is idempotent (an unrelated change
-reconciles to a no-op), scoping is purely an efficiency optimization — there's
-no correctness risk if a rule occasionally fires more than strictly needed, so
-you don't need a delay.
+Why not *after last update*? It fires on **any** field change, so every edit to an
+unrelated custom field would trigger a webhook and a fetch. Limiting the watched
+fields avoids that. And since re-fetching a record that didn't really change just
+makes the bot do nothing, limiting the fields is purely about efficiency — there's
+no harm if a rule occasionally fires more often than strictly needed, so you don't
+need to add any delay.
 
 ## Reference: automation-rule screenshots
 

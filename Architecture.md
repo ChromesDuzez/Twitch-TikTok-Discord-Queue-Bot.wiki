@@ -45,14 +45,22 @@ state before acting, so the UI can't drift from the data.
 
 ## Database
 
-Async `aiosqlite`, all queries parameterized, WAL mode. Inserts use SQLite rowid
-autoincrement (no race-prone `MAX(id)+1`).
+The data is stored in a single SQLite file (via the async `aiosqlite` library).
+Every query uses bound parameters (values are passed separately from the SQL, which
+prevents SQL-injection). The database runs in **write-ahead logging** mode: instead
+of writing changes straight into the main `.db` file, SQLite first appends them to a
+companion log file and folds them in later. That's what the extra `…-wal` (the log)
+and `…-shm` (a small shared-memory index) files next to the database are — normal,
+temporary, and safe to ignore. New rows get their id number automatically from
+SQLite (an auto-incrementing row id), rather than the old approach of calculating
+"highest existing id + 1", which two people clocking in at the same moment could
+collide on.
 
 ### Versioned filenames + auto-upgrade
-All db files live under **`database/`** so the live file is obvious. The live file
-is stamped with the schema version — `database/timetracker.v{N}.db` (+ its WAL
-sidecars) — and superseded versions plus timestamped backups go in
-**`database/archive/`**. On startup the bot finds a legacy `timetracker.db` (or any
+All database files live under a **`database/`** folder so it's obvious which one is
+in use. The live file is named with its schema version — `database/timetracker.v{N}.db`,
+along with the two temporary companion files described above (`…-wal` and `…-shm`) —
+and older versions plus timestamped backup copies go in **`database/archive/`**. On startup the bot finds a legacy `timetracker.db` (or any
 older versioned file) in `database/` or the run-dir root, **backs it up** to the
 archive, moves it to the current version name, and upgrades in one collapsed step;
 a same-version file just being relocated into `database/` is moved without a backup
@@ -81,9 +89,17 @@ applies rename/remove migrations, adds new keys from `.env.example`, and stamps
 
 ## Sync queues
 
-- **`odoo_outbox`** — bot → Odoo jobs, drained by `SyncWorker`. Offline-safe.
-- **`odoo_inbox`** — Odoo → bot pointers, drained by `InboxWorker`, which pulls
-  the record and reconciles idempotently. See [Odoo Integration](Odoo-Integration).
+Two waiting lists let the bot and Odoo update each other without either side
+having to be online at the same moment:
+
+- **`odoo_outbox`** — changes made in Discord waiting to be pushed to Odoo, worked
+  through by a background task (`SyncWorker`). If Odoo is unreachable the changes
+  just wait in line and are retried later — nothing is lost.
+- **`odoo_inbox`** — notifications from Odoo that a record changed, worked through
+  by a background task (`InboxWorker`) that fetches the record and updates the local
+  copy. Applying the same change twice does no harm — the second time it sees the
+  data already matches and simply does nothing. See
+  [Odoo Integration](Odoo-Integration).
 
 ## Concurrency & safety
 

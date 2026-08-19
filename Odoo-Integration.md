@@ -49,16 +49,19 @@ Odoo notifies the bot via a [webhook](Webhooks) that a record changed — sendin
 only a **pointer** (`{_id}`). The bot then **pulls that record from Odoo** and
 reconciles it into SQLite. This is deliberate:
 
-- **Echo suppression is free** — if the pulled record already matches local
-  state (because the bot just wrote it), the reconcile is a no-op. No custom
-  Odoo flag, no time-window, no clock-skew races.
-- **The webhook body is never trusted for content** — the bot re-fetches the
-  authoritative data itself.
-- **Self-healing** — a missed webhook just means stale-until-next-touch; a
-  duplicate is harmless.
+- **It ignores its own changes automatically** — when the bot itself just made a
+  change in Odoo, Odoo notifies it back. Since the bot re-reads the record and
+  finds it already matches, it just does nothing. No special Odoo flag to set, no
+  timing window to tune, no clock-mismatch problems.
+- **The notification's contents are never trusted** — the bot fetches the real,
+  current data from Odoo itself.
+- **It recovers on its own** — if a notification is ever missed, that record is
+  simply out-of-date until the next time it's touched; a duplicate notification
+  does no harm.
 
-Jobs are queued in `odoo_inbox` and drained by an `InboxWorker`. Setting
-`ODOO_BOT_UID` (the bot's own Odoo user id) lets it skip echoes before even
+These notifications wait in the `odoo_inbox` list and are worked through by a
+background task (`InboxWorker`). Optionally setting `ODOO_BOT_UID` (the bot's own
+Odoo user id) lets it recognize and skip its own changes even sooner — before even
 pulling.
 
 ## Linking employees

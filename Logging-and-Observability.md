@@ -52,7 +52,7 @@ up never floods another.
 
 | Level | What it means here | Examples |
 | --- | --- | --- |
-| `DEBUG` | Fine-grained tracing (noisy; for diagnosis) | reconcile steps, echo skips, debounced webhooks |
+| `DEBUG` | Very detailed step-by-step tracing (noisy; for diagnosing a problem) | each step of syncing a record, skipping the bot's own changes, collapsing rapid repeat webhooks |
 | `INFO` | Normal operational events | clock-ins, job starts, punch edits, sync applied, webhook queued |
 | `WARNING` | Unexpected but handled | retryable Odoo error, missing clock message, unlinked employee skipped |
 | `ERROR` | Something failed | an exception, a sync job that gave up after retries |

@@ -41,8 +41,10 @@ On first startup the bot:
 > changes and then **stops before connecting**, logging exactly what changed. This
 > is your chance to fill in / review new settings (e.g. a new Odoo field or channel
 > id). Review them, then **start the bot again** — the second run finds everything
-> current and runs normally. (Runtime files — the live `*.db`, its `*.db-wal` /
-> `*.db-shm` WAL sidecars, and the backups — are git-ignored.)
+> current and runs normally. (The database files it creates while running — the
+> live `*.db`, the two temporary companion files SQLite keeps beside it (`*.db-wal`
+> and `*.db-shm`), and the backup copies — are excluded from Git, so they never get
+> committed.)
 
 So the minimum to start is: fill in `BOT_TOKEN` (and `BOT_LOG_ID`) in `.env`,
 then run:

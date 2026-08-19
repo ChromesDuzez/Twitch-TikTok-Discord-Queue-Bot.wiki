@@ -26,6 +26,9 @@ All commands are Discord **slash commands**. Timecard admin commands require the
 | `/createclock user [channel]` | Post a persistent time-clock message for a user. |
 | `/deleteclock user` | Delete a user's time-clock message. |
 | `/refreshclock` | **(any employee, self)** Re-render your own clock from DB state if the display looks stuck; re-creates the message if it went missing. There's also a **🔄 Refresh button** on every clock for one-click fixes. |
+| `/addpunch employee clock_in [clock_out] [approved]` | Manually add a punch (e.g. a missed clock-in). Times are `YYYY-MM-DD HH:MM`; leave `clock_out` blank for an open punch. Works with or without Odoo. |
+| `/editpunch punch [clock_in] [clock_out] [approved]` | Fix an existing punch's clock-in/out time or approval. `punch` autocompletes recent punches ("Name · MM-DD HH:MM→out (#id)"). |
+| `/deletepunch punch` | Delete a punch and its worktime (FK-safe cascade), with a confirmation showing how many worktime entries go with it. |
 
 Clock message **buttons** (not slash commands): Clock-In, Clock-Out, Start
 Construction/Service/Office, End Work (Now/Custom), and the Ignoring-Lunch-Break

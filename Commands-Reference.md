@@ -3,6 +3,13 @@
 All commands are Discord **slash commands**. Timecard admin commands require the
 **Administrator** permission (or the configured admin role where noted).
 
+**Where replies show up.** Admin/management command results are posted **publicly**
+when the command is run in the **timecard admin channel** (`TIMECARD_ADMIN_CHANNEL_ID`)
+or the **timecard log channel** (`TIMECARD_LOG_ID`). Run in any other channel, the
+reply is **ephemeral** (only you see it, to avoid clutter) and a one-line record of
+the run is mirrored to the timecard log channel. Self-service commands
+(`/mytimecard`, `/refreshclock`) and report commands are always private/DM.
+
 ## Timecard — employees & customers
 
 | Command | Description |

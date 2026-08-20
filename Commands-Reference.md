@@ -30,6 +30,7 @@ report an outcome — clocking in/out and running a report (`/timecardreport`,
 | `/unlinkedcustomers` | List local customers not yet linked to an Odoo partner. |
 | `/mytimecard [week_end_date]` | **(any employee, self)** DMs you your own timecard for a week (defaults to the most recent Saturday). Ephemeral fallback if your DMs are closed. |
 | `/timecardrange start_date end_date [employee_group]` | Report over a custom date range (up to 1 year) as one workbook — each employee's sheet stacks every day in the range. Defaults to all employees; posts to the reports channel. |
+| `/configureroles [admin_role] [timeclock_role]` | Set which Discord roles are the **timecard-admin** role (can run every timecard admin command) and the shop **timeclock** role (clock anyone in/out without approval), using Discord's role picker. Writes the role ids to `.env` (`TIMECARD_ADMIN_ROLE` / `TIMECARD_TIMECLOCK_ROLE_ID`) and applies them **immediately, no restart**. No options = view current. Guild Administrators always have admin access regardless. |
 | `/configureprojects [field_service] [office]` | Set the Odoo **projects** used to categorize worktime — Field Service (→ "Service") and Office (→ "Office") — by picking from an Odoo project autocomplete. Writes the value to `.env` (`ODOO_FIELD_SERVICE_PROJECT_ID` / `ODOO_OFFICE_PROJECT_ID`) and applies it **immediately, no restart**. Run with no options to just **view** the current config. Required before starting **Service** work. |
 | `/addcustomer name` | Add a customer (also queued to Odoo as a partner when connected). |
 | `/editcustomer newname [id] [name]` | Rename a customer by id or name. |
@@ -65,7 +66,7 @@ toggle. Approval messages add **Approve** and **Edit** buttons per direction.
 
 | Command | Description |
 | --- | --- |
-| `/regenwebhooktoken` | Rotate the webhook token. The new value is **not** shown — read it from the server `.env` and update your Odoo URLs. |
+| `/regenwebhooktoken` | Rotate the webhook token (timecard-admin or Administrator). The new value is **not** shown — read it from the server `.env` and update your Odoo URLs. |
 | `/webhookallowlist enable\|disable\|status` | Toggle or inspect the optional [IP allowlist](Webhooks#ip-allowlist-optional-off-by-default). |
 
 ## Testing (only when `TESTING=true`, in the test guild)

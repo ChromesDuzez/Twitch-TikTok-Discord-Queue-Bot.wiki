@@ -1,7 +1,12 @@
 # Commands Reference
 
-All commands are Discord **slash commands**. Timecard admin commands require the
-**Administrator** permission (or the configured admin role where noted).
+All commands are Discord **slash commands**. Timecard **admin/management** commands
+are allowed for anyone with the Discord **Administrator** permission **or** the
+configured **`TIMECARD_ADMIN_ROLE`** — that role can do everything in the timecard
+system without needing Administrator. Regular employees (no roles) can only use
+their own clock buttons and their personal `/mytimecard` + `/refreshclock`. The
+shop **timeclock** account (`TIMECARD_TIMECLOCK_ROLE_ID`) can clock anyone in/out
+without approval, but is not an admin.
 
 **Where replies show up.** Admin/management command results are posted **publicly**
 when the command is run in the **timecard admin channel** (`TIMECARD_ADMIN_CHANNEL_ID`)

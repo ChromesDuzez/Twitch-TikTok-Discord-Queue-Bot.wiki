@@ -25,6 +25,7 @@ All commands are Discord **slash commands**. Timecard admin commands require the
 | --- | --- |
 | `/createclock user [channel]` | Post a persistent time-clock message for a user. |
 | `/deleteclock user` | Delete a user's time-clock message. |
+| `/viewtimecard employee [week_end_date]` | Read-only in-Discord view of an employee's week: each punch (its **#id**, day, in→out, approval + Odoo/legacy status) with its worktime entries nested (**#id**, type, hours, customer, synced/local/detached). Shows the ids the edit commands use, and surfaces **detached** worktime the reports hide. ◀ Prev / Next ▶ / 🔄 buttons page weeks. Non-Saturday dates snap to that week's Saturday. |
 | `/refreshclock` | **(any employee, self)** Re-render your own clock from DB state if the display looks stuck; re-creates the message if it went missing. There's also a **🔄 Refresh button** on every clock for one-click fixes. |
 | `/addpunch employee clock_in [clock_out] [approved]` | Manually add a punch (e.g. a missed clock-in). Times are `YYYY-MM-DD HH:MM`; leave `clock_out` blank for an open punch. Works with or without Odoo. |
 | `/editpunch punch [clock_in] [clock_out] [approved]` | Fix an existing punch's clock-in/out time or approval. `punch` autocompletes recent punches ("Name · MM-DD HH:MM→out (#id)"). |

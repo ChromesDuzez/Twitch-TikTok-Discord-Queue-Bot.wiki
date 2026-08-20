@@ -7,6 +7,7 @@
 **Timecard System**
 - [Timecard System](Timecard-System)
 - [Odoo Integration](Odoo-Integration)
+- [Odoo Field Reference](Odoo-Field-Reference)
 - [Webhooks](Webhooks)
 - [Commands Reference](Commands-Reference)
 

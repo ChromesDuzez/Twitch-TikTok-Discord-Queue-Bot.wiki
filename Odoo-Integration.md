@@ -6,6 +6,10 @@ unreachable, changes queue and drain later — nothing is lost.
 
 Leave the `ODOO_*` connection variables blank to run entirely offline.
 
+> **Every Odoo field the bot reads/filters/sorts/writes is catalogued in
+> [Odoo Field Reference](Odoo-Field-Reference)** — check it (and its stored-vs-computed
+> rule) before adding or changing any API call, to avoid the "not stored" 500 error.
+
 ## What maps to what
 
 | Local | Odoo |

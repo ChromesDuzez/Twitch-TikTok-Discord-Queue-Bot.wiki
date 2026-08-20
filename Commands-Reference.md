@@ -29,8 +29,8 @@ All commands are Discord **slash commands**. Timecard admin commands require the
 | `/addpunch employee clock_in [clock_out] [approved]` | Manually add a punch (e.g. a missed clock-in). Times are `YYYY-MM-DD HH:MM`; leave `clock_out` blank for an open punch. Works with or without Odoo. |
 | `/editpunch punch [clock_in] [clock_out] [approved]` | Fix an existing punch's clock-in/out time or approval. `punch` autocompletes recent punches ("Name · MM-DD HH:MM→out (#id)"). |
 | `/deletepunch punch` | Delete a punch and its worktime (FK-safe cascade), with a confirmation showing how many worktime entries go with it. |
-| `/addworktime punch worktype hours [customer]` | Add a worktime entry to a punch. `customer` required for Construction/Service, ignored for Office. Local-only (not pushed to Odoo). |
-| `/editworktime worktime [worktype] [hours] [customer]` | Edit a worktime's type, hours, or customer (autocomplete of recent entries). |
+| `/addworktime punch worktype hours [customer] [task]` | Add a worktime entry to a punch. `customer` required for Construction/Service, ignored for Office. `task` autocompletes the customer's Odoo tasks (nearest **planned start** to the punch time first); picking one links + **pushes** the entry to Odoo. Without a task it stays local-only. |
+| `/editworktime worktime [worktype] [hours] [customer] [task]` | Edit a worktime's type, hours, customer, or Odoo task. When Odoo is connected, the change is **pushed** to the linked timesheet line (or creates it if a task was just linked). |
 | `/deleteworktime worktime` | Delete a single worktime entry (cascades an Odoo delete if it was synced). |
 
 Clock message **buttons** (not slash commands): Clock-In, Clock-Out, Start

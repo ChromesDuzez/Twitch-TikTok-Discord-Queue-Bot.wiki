@@ -25,6 +25,7 @@ report an outcome — clocking in/out and running a report (`/timecardreport`,
 | `/unlinkedcustomers` | List local customers not yet linked to an Odoo partner. |
 | `/mytimecard [week_end_date]` | **(any employee, self)** DMs you your own timecard for a week (defaults to the most recent Saturday). Ephemeral fallback if your DMs are closed. |
 | `/timecardrange start_date end_date [employee_group]` | Report over a custom date range (up to 1 year) as one workbook — each employee's sheet stacks every day in the range. Defaults to all employees; posts to the reports channel. |
+| `/configureprojects [field_service] [office]` | Set the Odoo **projects** used to categorize worktime — Field Service (→ "Service") and Office (→ "Office") — by picking from an Odoo project autocomplete. Stored in the database (so no `.env` edit / restart) and overrides the `ODOO_*_PROJECT_ID` env vars. Run with no options to just **view** the current config. Required before starting **Service** work. |
 | `/addcustomer name` | Add a customer (also queued to Odoo as a partner when connected). |
 | `/editcustomer newname [id] [name]` | Rename a customer by id or name. |
 

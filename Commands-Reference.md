@@ -36,6 +36,7 @@ report an outcome — clocking in/out and running a report (`/timecardreport`,
 | `/configureprojects [field_service] [office]` | Set the Odoo **projects** used to categorize worktime — Field Service (→ "Service") and Office (→ "Office") — by picking from an Odoo project autocomplete. Writes the value to `.env` (`ODOO_FIELD_SERVICE_PROJECT_ID` / `ODOO_OFFICE_PROJECT_ID`) and applies it **immediately, no restart**. Run with no options to just **view** the current config. Required before starting **Service** work. |
 | `/addcustomer name` | Add a customer (also queued to Odoo as a partner when connected). |
 | `/editcustomer newname [id] [name]` | Rename a customer by id or name. |
+| `/mergecustomers keep remove` | Merge two duplicate customers into one. Both pickers show the local id + Odoo id (so two same-named "Carol Goodbred"s are distinguishable). After a confirmation, all worktime for **remove** moves to **keep**, **keep** adopts any field it lacks that **remove** has (currently the Odoo link), and **remove** is deleted. Won't touch the default/company customer. |
 
 ## Timecard — clocks
 

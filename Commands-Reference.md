@@ -71,12 +71,19 @@ toggle. Approval messages add **Approve** and **Edit** buttons per direction.
 
 ## Testing (only when `TESTING=true`, in the test guild)
 
+On a **fresh test bot** (no test DB), startup prompts — in the timecard-admin
+channel **and** the console — to **pull from production** (copy + sanitize the prod
+DB, then build a `timecards` category with one clock channel per active employee)
+or **start from scratch** (empty DB). No answer in 5 minutes → scratch. The managed
+`log` / `timecard-log` / `timecard-admin` / `timecard-reports` channels are
+resolved by id or name, and created if missing (test mode only).
+
 | Command | Description |
 | --- | --- |
-| `/testimport snapshot` | Import + sanitize an exported prod database. |
+| `/testimport snapshot` | Import + sanitize an exported prod database, then build a clock channel for every employee that had one in prod. |
 | `/testreset` | Wipe the test database to a bare baseline. |
-| `/testsetup` | Create managed channels + build clocks for present employees. |
-| `/testteardown` | Delete clocks + bot-created channels. |
+| `/testsetup` | (Re)build the `timecards` category + a clock channel for every employee that doesn't already have one. |
+| `/testteardown` | Delete the per-employee clock channels + the `timecards` category, and clear the clock pointers. |
 
 ## Bot
 

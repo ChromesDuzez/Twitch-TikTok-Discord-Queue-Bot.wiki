@@ -37,6 +37,10 @@ report an outcome — clocking in/out and running a report (`/timecardreport`,
 | `/addcustomer name` | Add a customer (also queued to Odoo as a partner when connected). |
 | `/editcustomer newname [id] [name]` | Rename a customer by id or name. |
 | `/mergecustomers keep remove` | Merge two duplicate customers into one. Both pickers show the local id + Odoo id (so two same-named "Carol Goodbred"s are distinguishable). After a confirmation, all worktime for **remove** moves to **keep**, **keep** adopts any field it lacks that **remove** has (currently the Odoo link), and **remove** is deleted. Won't touch the default/company customer. |
+| `/deletecustomer customer` | Delete a customer (confirmation). If it has **worktime**, deleting would lose history, so it offers to **archive** instead. No-worktime deletes are logged (name + Odoo id) for re-adding. Won't touch the company customer. |
+| `/archivecustomer customer` | Soft-delete: hide a customer from active lists/pickers but keep all history. |
+| `/unarchivecustomer customer` | Restore an archived customer (autocompletes archived ones). |
+| `/purgeimportedcontacts` | Clean up Odoo contacts that were wrongly imported as customers (employee contacts / `customer_rank ≤ 0`). One Odoo call to get the real-customer set, then for each mis-imported one: **delete** if it has no worktime, **archive** if it does. Shows the full list for confirmation first, and **logs every removal** (name + Odoo id) to the log channel so any can be brought back. Real + unlinked customers are never touched. |
 
 ## Timecard — clocks
 

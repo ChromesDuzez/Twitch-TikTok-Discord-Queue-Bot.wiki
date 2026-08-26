@@ -47,6 +47,8 @@ report an outcome — clocking in/out and running a report (`/timecardreport`,
 
 Pay is stored as **effective-dated** records so a raise never rewrites the cost of past work — reports use whichever rate was in effect on each work day. Pay is **Discord-local** (not synced to/from Odoo). Cost-of-work reports are a later addition; these commands set up and inspect the data they'll use.
 
+> 🔒 **Access:** all pay commands require the **timecard-admin** role **and** must be run in the **log**, **timecard-log**, **timecard-admin**, or **timecard-reports** channel — run anywhere else they're refused (ephemerally, so nothing is shown to the channel). Because Discord autocomplete can't verify who's typing, the employee picker only ever shows **names**, never pay figures.
+
 | Command | Description |
 | --- | --- |
 | `/setpay employee pay_type amount [effective_date] [note]` | Record a new effective-dated pay rate — the one mechanism for **raises, pay cuts, and pay-type changes**. `amount` is **$/hr** for Hourly/Hybrid or the **bi-weekly gross** for Salaried. `effective_date` (YYYY-MM-DD) defaults to today; **backdating and future-dating are allowed**. A future-dated change is stored now but doesn't affect the employee's current rate until it takes effect. |

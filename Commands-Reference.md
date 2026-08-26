@@ -21,7 +21,7 @@ report an outcome — clocking in/out and running a report (`/timecardreport`,
 
 | Command | Description |
 | --- | --- |
-| `/addemployee name phonenumber addressline1 city state zip [addressline2] [user] [payrate] [employeetype] [odoo_employee]` | Add an employee. `user` attaches a different Discord user; `odoo_employee` links to Odoo (autocomplete lists **unlinked** Odoo employees by name). |
+| `/addemployee name phonenumber addressline1 city state zip [addressline2] [user] [payrate] [pay_type] [employeetype] [odoo_employee]` | Add an employee. `user` attaches a different Discord user; `odoo_employee` links to Odoo (autocomplete lists **unlinked** Odoo employees by name). `pay_type` is **Hourly / Salaried / Hybrid** (default Hourly); `payrate` is the **$/hr** for Hourly/Hybrid or the **bi-weekly gross** for Salaried. Adding an employee seeds their first effective-dated pay record (visible in `/payhistory`). `employeetype` is the separate **work-capability** type (construction/service/office). |
 | `/linkemployee user odoo_employee` | Link an existing employee to their Odoo `hr.employee`. `user` autocompletes with local employees **not yet linked**; `odoo_employee` autocompletes with **unlinked** Odoo employees (archived ones included, labeled `(archived)`). Linking is **one-to-one**; a taken Odoo employee is refused. **If the Odoo employee is archived, the local employee is archived too** (history kept, hidden from active lists). |
 | `/unlinkemployee user` | Remove an employee's Odoo link (frees that Odoo employee to be linked again). `user` autocompletes with the **currently-linked** local employees (shown as "Name (Odoo #id)"). New punches won't sync until re-linked; existing synced data is untouched. |
 | `/archiveemployee user` | Archive an employee: clears their clock message and **hides them from active lists/pickers**, but keeps their row and all punches/worktime for history. Their **clock channel is moved to the Disabled Timecards category** (set with `/configurecategories`) with the channel + its history kept. **Only usable when Odoo is *not* configured** — when Odoo is set up, archive the employee **in Odoo** (it syncs here via the `hr.employee` webhook; the employee must be linked with `/linkemployee`). |
@@ -42,6 +42,17 @@ report an outcome — clocking in/out and running a report (`/timecardreport`,
 | `/archivecustomer customer` | Soft-delete: hide a customer from active lists/pickers but keep all history. |
 | `/unarchivecustomer customer` | Restore an archived customer (autocompletes archived ones). |
 | `/purgeimportedcontacts` | Clean up Odoo contacts that were wrongly imported as customers (employee contacts / `customer_rank ≤ 0`). One Odoo call to get the real-customer set, then for each mis-imported one: **delete** if it has no worktime, **archive** if it does. Shows the full list for confirmation first, and **logs every removal** (name + Odoo id) to the log channel so any can be brought back. Real + unlinked customers are never touched. |
+
+## Timecard — pay & banked hours
+
+Pay is stored as **effective-dated** records so a raise never rewrites the cost of past work — reports use whichever rate was in effect on each work day. Pay is **Discord-local** (not synced to/from Odoo). Cost-of-work reports are a later addition; these commands set up and inspect the data they'll use.
+
+| Command | Description |
+| --- | --- |
+| `/setpay employee pay_type amount [effective_date] [note]` | Record a new effective-dated pay rate — the one mechanism for **raises, pay cuts, and pay-type changes**. `amount` is **$/hr** for Hourly/Hybrid or the **bi-weekly gross** for Salaried. `effective_date` (YYYY-MM-DD) defaults to today; **backdating and future-dating are allowed**. A future-dated change is stored now but doesn't affect the employee's current rate until it takes effect. |
+| `/payhistory employee` | Show an employee's full pay-rate history, newest first (effective date, pay type, amount, note) so raises over time are visible. |
+| `/bankadjust employee hours [reason] [entry_date]` | Adjust a **Hybrid** employee's banked hours — positive to **accrue** (bank off-season hours), negative to **draw down** (e.g. a season payout). Shows the new running balance. `entry_date` (YYYY-MM-DD) defaults to today. |
+| `/bankbalance [employee]` | With an employee: their current banked balance + recent ledger entries. With no employee: everyone who currently has a non-zero balance. |
 
 ## Timecard — clocks
 

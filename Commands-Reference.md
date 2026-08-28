@@ -55,7 +55,7 @@ Pay is stored as **effective-dated** records so a raise never rewrites the cost 
 | `/payhistory employee` | Show an employee's full pay-rate history, newest first (effective date, pay type, amount, note) so raises over time are visible. |
 | `/bankadjust employee hours [reason] [entry_date]` | Adjust a **Hybrid** employee's banked hours — positive to **accrue** (bank off-season hours), negative to **draw down** (e.g. a season payout). Shows the new running balance. `entry_date` (YYYY-MM-DD) defaults to today. |
 | `/bankbalance [employee]` | With an employee: their current banked balance + recent ledger entries. With no employee: everyone who currently has a non-zero balance. |
-| `/setrateround employee round_up` | 🔒 Set how an employee's **Hipp billed rate** is rounded: **off = truncate** to the cent (default), **on = round up**. Only affects the Hipp invoice. Pay-channel gated. |
+| `/setrateround employee [standard] [overtime]` | 🔒 Set how an employee's **Hipp billed rates** reduce to the cent — **on = round normally** (nearest cent), **off = truncate** (default). Separate flags for the **standard** rate and the **OT** rate; set either or both, or run with neither to view the current setting. Only affects the Hipp invoice. Pay-channel gated. |
 
 ## Timecard — employee groups & reports
 
@@ -67,7 +67,7 @@ Groups scope reports (e.g. the Hipp invoice) to a set of employees. Cost/billing
 | `/addtogroup employee_group employee` | Add an employee to a group (both autocomplete). |
 | `/removefromgroup employee_group employee` | Remove an employee from a group. |
 | `/groupmembers employee_group` | List a group's members. |
-| `/hippinvoice employee_group [week_ending] [through_week] [invoice_number]` | 🔒 Generate the **Hipp staffing invoice** for a group as an Excel workbook, posted to the reports channel. **Sheet 1 (Hipp Invoice):** per employee, their current **Pay Rate** (standard hourly rate), Std + OT hours (OT = hours over **40/week**) at the billed rate — `payrate × employee_type markup` (Clerical ×1.5, Construction ×1.7), OT at that ×1.5, truncated to the cent unless `/setrateround` is on. The rate used is the employee's **current** rate (what `/setpay` has set now), so re-running reflects any rate change. **Sheet 2 (Payroll by Department):** each employee's total distributed across **Pool** (Construction) / Service / Office by hours, with **Shop** absorbing the remainder. Defaults to the most recent Saturday week; set `through_week` (a later Saturday) to span multiple weeks. |
+| `/hippinvoice employee_group [week_ending] [through_week] [invoice_number]` | 🔒 Generate the **Hipp staffing invoice** for a group as an Excel workbook, posted to the reports channel. **Sheet 1 (Hipp Invoice):** per employee, their current **Pay Rate** (standard hourly rate), Std + OT hours (OT = hours over **40/week**) at the billed rate — `payrate × employee_type markup` (Clerical ×1.5, Construction ×1.7), OT at that ×1.5, each truncated to the cent unless that employee's `/setrateround` flag is on (then rounded normally). The rate used is the employee's **current** rate (what `/setpay` has set now), so re-running reflects any rate change. **Sheet 2 (Payroll by Department):** each employee's total distributed across **Pool** (Construction) / Service / Office by hours, with **Shop** absorbing the remainder. Defaults to the most recent Saturday week; set `through_week` (a later Saturday) to span multiple weeks. |
 
 ## Timecard — clocks
 

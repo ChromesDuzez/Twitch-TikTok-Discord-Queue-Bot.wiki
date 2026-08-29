@@ -67,6 +67,13 @@ Groups scope reports (e.g. the Hipp invoice) to a set of employees. Cost/billing
 | `/addtogroup employee_group employee` | Add an employee to a group (both autocomplete). |
 | `/removefromgroup employee_group employee` | Remove an employee from a group. |
 | `/groupmembers employee_group` | List a group's members. |
+| `/setcatchall employee category` | 🔒 Set the canonical category (Shop / Office / Construction / Service) that absorbs an employee's **distribution remainder** — used by the Hipp department sheet and the payroll-distribution reports. Default **Shop**. |
+| `/genpaycalendar anchor_period_end [count] [check_offset_days] [cadence_days]` | 🔒 Generate the **payroll calendar**: bi-weekly pay periods from an anchor period-end (a Saturday). Defaults: 26 periods, check dated **+7 days** after the period end, **14-day** cadence — all configurable. Idempotent (skips periods that already exist). |
+| `/addpayperiod period_end check_date [label]` | 🔒 Add or edit a single pay period (its check date / label). |
+| `/paycalendar [year]` | 🔒 List the pay periods for a year (period-end → check date). |
+| `/addleave employee kind hours [date] [note]` | 🔒 Log **paid leave hours** — Vacation / Holiday / Sick — for an employee. Leave hours are valued at the employee's rate and land in the Bonus/Hol/Vac/Sick category on payroll reports. |
+| `/addbonus employee amount [check_date] [note]` | 🔒 Log a **bonus check** (lump sum $) dated on a check date (e.g. the year-end bonus). Appears in the Bonus category. |
+| `/leavehistory employee` | 🔒 Show an employee's recent leave & bonus entries. |
 | `/hippinvoice employee_group [week_ending] [through_week] [invoice_number]` | 🔒 Generate the **Hipp staffing invoice** for a group as an Excel workbook, posted to the reports channel. **Sheet 1 (Hipp Invoice):** per employee, their current **Pay Rate** (standard hourly rate), Std + OT hours (OT = hours over **40/week**) at the billed rate — `payrate × employee_type markup` (Clerical ×1.5, Construction ×1.7), OT at that ×1.5, each truncated to the cent unless that employee's `/setrateround` flag is on (then rounded normally). The rate used is the employee's **current** rate (what `/setpay` has set now), so re-running reflects any rate change. **Sheet 2 (Payroll by Department):** each employee's total distributed across **Pool** (Construction) / Service / Office by hours, with **Shop** absorbing the remainder. Defaults to the most recent Saturday week; set `through_week` (a later Saturday) to span multiple weeks. |
 
 ## Timecard — clocks

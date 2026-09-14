@@ -68,6 +68,24 @@ background task (`InboxWorker`). Optionally setting `ODOO_BOT_UID` (the bot's ow
 Odoo user id) lets it recognize and skip its own changes even sooner — before even
 pulling.
 
+## Self-healing on desync
+
+If a Discord update is ever missed, the two sides can drift — an employee shown
+clocked in on one but not the other. Two automatic corrections keep them aligned:
+
+- **Clock-in adopts an open Odoo shift.** When someone taps **Clock In** but Odoo
+  already has an open attendance for them (a missed check-in update), the bot
+  **adopts that existing shift** instead of creating a second, overlapping one — no
+  duplicate attendance, no error. It says "you're already clocked in (synced from
+  Odoo)".
+- **A check-out from Odoo ends an open jobsite worktime.** When an employee clocks
+  out in Odoo's Attendance module while Discord still has them **on a job**
+  (Service / Construction / Office worktime running), the inbound check-out first
+  **ends that worktime** — calculating its duration from when it started to the
+  Odoo check-out time, rounded to the nearest quarter-hour (minimum 0.25h), exactly
+  as if they'd hit **End Work Now** — posts its timesheet line, and only then
+  records the clock-out. Without this the worktime would be stranded at 0 hours.
+
 ## Linking employees
 
 Sync needs each employee tied to their Odoo `hr.employee`:

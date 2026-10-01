@@ -1,6 +1,59 @@
 # Testing
 
-The recommended way to test is a **separate Discord bot application/token**
+There are two layers:
+
+1. **Automated test suite** (`pytest`) — fast, offline unit/behaviour checks that
+   run in <1s with no Discord or Odoo. Use these while developing and before every
+   deploy. See [Automated test suite](#automated-test-suite) below.
+2. **Manual test bot** — a **separate Discord bot application/token** running the
+   same codebase against a **test guild** and a **test Odoo database**, for
+   end-to-end checks (clock in/out, approvals, live sync). Covered in the rest of
+   this page.
+
+## Automated test suite
+
+Lives in [`tests/timetracking/`](https://github.com/ChromesDuzez/Twitch-TikTok-Discord-Queue-Bot/tree/main/tests/timetracking)
+(in the repo, so it survives across machines/sessions). Each test seeds a throwaway
+SQLite DB in a temp dir and drives the code with light fakes for Discord/Odoo — no
+network, no real credentials, all seed data synthetic.
+
+**Run it** from the repo root with the project venv:
+
+```bash
+tests/timetracking/run_all.sh
+#   or
+discord-bot-venv/bin/python -m pytest tests/timetracking
+#   one file / one case
+discord-bot-venv/bin/python -m pytest tests/timetracking/test_editworktime_rules.py -k task_only
+```
+
+One-time dependency (into whatever venv runs the bot):
+
+```bash
+discord-bot-venv/bin/python -m pip install -r tests/requirements-dev.txt
+```
+
+**What's covered**
+
+| File | Area |
+| --- | --- |
+| `test_worktime_autoclose.py` | Odoo check-out ends a locally-open jobsite worktime (no stranded 0h line) |
+| `test_worktime_finish_helpers.py` | `round_quarter_hours` + `finalize_worktime` (shared by End-Work-Now and the auto-close) |
+| `test_quarter_hour_grid.py` | `sync.quarter_hour_minutes` + the inbox/views/cog wrappers all agree |
+| `test_resync_queue_unpushed.py` | `/resync` sweep/target of never-synced items, parent-punch legacy skip, dedup |
+| `test_editworktime_rules.py` | `/editworktime` push gate, customer-follows-work-item, task/project rules |
+| `test_autocomplete_by_id.py` | worktime/punch autocomplete finds an id older than the recent window |
+
+**Conventions** — async tests are plain functions wrapped with `@asynctest`
+(`asyncio.run` under the hood), so **no `pytest-asyncio` plugin is needed**; every
+test takes its DB from `db_ctx`, which closes it on exit. Shared helpers live in
+`_helpers.py`; `conftest.py` sets `sys.path` + a temp `LOG_FILE`. To add one, create
+`test_<feature>.py` with `test_*` functions and **never put real data** (names,
+tokens, Odoo URLs, phone numbers) in it. More detail in the directory's `README.md`.
+
+## Manual test bot
+
+The recommended way to test end-to-end is a **separate Discord bot application/token**
 running the same codebase against a **test guild** and a **test Odoo database**.
 Production stays fully isolated, and both can run at once (a single Discord token
 holds only one gateway connection).

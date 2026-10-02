@@ -6,6 +6,14 @@ unreachable, changes queue and drain later — nothing is lost.
 
 Leave the `ODOO_*` connection variables blank to run entirely offline.
 
+> **Odoo version awareness.** On connect the bot detects the Odoo **major version**
+> (reads `ir.module.module`'s `base` module `latest_version`) and caches it. This is the
+> foundation for supporting **Odoo 19 and 20** side by side — v20 merged Field Service
+> into Planning — so links/paths and (later) model differences can branch by version.
+> Note: the `/viewtimecard` project deep-link currently uses a hard-coded
+> `action-578` path segment that **may be specific to our database** — if project links
+> ever 404 (another instance, or the Odoo 20 upgrade), that action id is the thing to fix.
+
 > **Every Odoo field the bot reads/filters/sorts/writes is catalogued in
 > [Odoo Field Reference](Odoo-Field-Reference)** — check it (and its stored-vs-computed
 > rule) before adding or changing any API call, to avoid the "not stored" 500 error.

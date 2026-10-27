@@ -43,6 +43,7 @@ schema version — the pre-refactor `.env` is v1 and is migrated up on first run
 | `TIMECARD_ADMIN_CHANNEL_ID` | Channel where punch-approval prompts appear |
 | `TIMECARD_TIMECLOCK_ROLE_ID` | Role allowed to clock without approval |
 | `TIMECARD_ADMIN_ROLE` | Role allowed to approve/administer timecards |
+| `TIMECARD_DEFAULT_AUTO_CLOCKOUT` | Auto-clock-out time for **new** employees (`HH:MM`, quarter-hour; blank = off). Default `00:00`. Existing employees are off until set via `/setautoclockout`. |
 
 ## Logging
 

@@ -49,6 +49,26 @@ the admin channel:
   an editable **new time** (`YYYY-MM-DD HH:MM:SS`). Updates the database (works
   with or without Odoo) and, if the punch is Odoo-linked, pushes the correction.
 
+## Auto-clock-out
+
+People forget to clock out — then their next-morning **Clock-In** registers as a
+clock-out for the *previous* day, leaving a giant overnight punch. Each employee can
+have an **auto-clock-out time** (set with `/setautoclockout`, viewed with
+`/autoclockouts`): a time of day, on the quarter hour, or **off**.
+
+- A background check (about once a minute) clocks out anyone **still clocked in** once
+  that time next passes — the **first occurrence of the time strictly after their
+  clock-in**. So a day crew with a **midnight** setting gets capped at the following
+  midnight; a `17:00` setting caps that same evening.
+- The time is a **cap, not the real end time**, so the auto-clock-out is **pending
+  approval**: it ends any open worktime at that time, posts the usual **Approve / Edit**
+  prompt in the admin channel (so a manager fixes it to the real time), pushes the
+  clock-out to Odoo, and **DMs the employee** that they forgot.
+- **Defaults:** new employees start at the `TIMECARD_DEFAULT_AUTO_CLOCKOUT` time
+  (midnight); existing employees are **off** until an admin sets them. Set **off** for
+  anyone who legitimately works past their cap (e.g. night/overnight work), so they're
+  never auto-clocked-out.
+
 ## Weekly reports
 `/timecardreport` builds a multi-sheet Excel workbook (one sheet per employee)
 for a week ending on a Saturday, for a chosen employee group, and posts it to

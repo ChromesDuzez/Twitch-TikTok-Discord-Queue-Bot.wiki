@@ -49,6 +49,10 @@ the admin channel:
   an editable **new time** (`YYYY-MM-DD HH:MM:SS`). Updates the database (works
   with or without Odoo) and, if the punch is Odoo-linked, pushes the correction.
 
+If a change comes the **other way** — someone edits the attendance **in Odoo** while its
+approval message is still open — the bot appends a note to that message
+(`☁️ Odoo updated clock-in … → …`) so it's visible the value was changed from Odoo.
+
 ## Auto-clock-out
 
 People forget to clock out — then their next-morning **Clock-In** registers as a

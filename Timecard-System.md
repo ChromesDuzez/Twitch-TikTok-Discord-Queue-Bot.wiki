@@ -51,7 +51,10 @@ the admin channel:
 
 If a change comes the **other way** — someone edits the attendance **in Odoo** while its
 approval message is still open — the bot appends a note to that message
-(`☁️ Odoo updated clock-in … → …`) so it's visible the value was changed from Odoo.
+(`☁️ <@editor> updated this in Odoo — clock-in … → …`) so it's visible the value was
+changed from Odoo. It credits **who** made the edit (Odoo's *last updated by*): the
+linked Discord account if that Odoo user maps to one of our employees, otherwise the
+Odoo user's name.
 
 ## Auto-clock-out
 

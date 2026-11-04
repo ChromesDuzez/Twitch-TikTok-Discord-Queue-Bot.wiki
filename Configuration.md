@@ -79,6 +79,7 @@ See [Webhooks](Webhooks).
 | `ODOO_TASK_WINDOW_MONTHS` | ±months window for the Service open-task search (default 6) |
 | `ODOO_BOT_UID` | (Optional) the bot's Odoo user id, to skip echo webhooks |
 | `ODOO_SHIFT_FIELD` | Studio Many2one on `account.analytic.line` → `hr.attendance` (default `x_studio_shift`). Gates deletion support |
+| `ODOO_SHIFT_PROBE_SNOOZE_UNTIL` | Managed by `/shiftprobe` — a timestamp through which frequent shift-field probing is snoozed to a daily check. Blank = normal. Don't edit by hand |
 
 ### Optional `hr.employee` field-name overrides
 

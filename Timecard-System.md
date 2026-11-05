@@ -48,6 +48,13 @@ the admin channel:
 - **Edit clock-in / clock-out** — opens a modal showing the *current* time plus
   an editable **new time** (`YYYY-MM-DD HH:MM:SS`). Updates the database (works
   with or without Odoo) and, if the punch is Odoo-linked, pushes the correction.
+- **Delete shift** — opens a confirmation modal that lists the shift's details
+  (employee, clock-in/out, and each worktime: id, type, hours, customer) and makes you
+  **type `CONFIRM`** before anything is deleted. On confirm the shift and its worktime are
+  removed (cascading the deletes to Odoo — synced timesheet lines are deleted before the
+  attendance, so nothing is orphaned; a *detached* worktime's Odoo line is kept). The
+  approval message is **not** deleted — its buttons are stripped and a
+  `🗑️ <user> deleted this shift …` note is added.
 
 If a change comes the **other way** — someone edits the attendance **in Odoo** while its
 approval message is still open — the bot appends a note to that message

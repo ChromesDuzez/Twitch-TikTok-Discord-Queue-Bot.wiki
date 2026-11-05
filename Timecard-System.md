@@ -48,20 +48,30 @@ the admin channel:
 - **Edit clock-in / clock-out** — opens a modal showing the *current* time plus
   an editable **new time** (`YYYY-MM-DD HH:MM:SS`). Updates the database (works
   with or without Odoo) and, if the punch is Odoo-linked, pushes the correction.
-- **Delete shift** — opens a confirmation modal that lists the shift's details
-  (employee, clock-in/out, and each worktime: id, type, hours, customer) and makes you
-  **type `CONFIRM`** before anything is deleted. On confirm the shift and its worktime are
-  removed (cascading the deletes to Odoo — synced timesheet lines are deleted before the
-  attendance, so nothing is orphaned; a *detached* worktime's Odoo line is kept). The
-  approval message is **not** deleted — its buttons are stripped and a
-  `🗑️ <user> deleted this shift …` note is added.
+- **Delete shift** —
+  - If the shift has **no worktime**, it opens a confirmation modal showing the shift's
+    details and makes you **type `CONFIRM`** before anything is deleted.
+  - If the shift **has worktime** (1–4 entries), it opens a **per-worktime review**: for
+    each entry choose **delete with the shift** or **reassign to another of that
+    employee's shifts**, then **Confirm**. This is how you fix an accidental double
+    clock-in — reassign the second shift's worktime onto the first, delete the second,
+    then correct the first shift's clock-out. (More than 4 entries falls back to the
+    typed-`CONFIRM` modal; reassign any you want to keep first with `/reassignworktime`.)
+  - Either way, worktime deletes cascade to Odoo safely (timesheet lines are deleted
+    before the attendance — nothing orphaned; a *detached* worktime's Odoo line is kept),
+    and the approval message is **kept**: its buttons are stripped and a
+    `🗑️ <user> deleted this shift …` note is added.
 
-If a change comes the **other way** — someone edits the attendance **in Odoo** while its
-approval message is still open — the bot appends a note to that message
-(`☁️ <@editor> updated this in Odoo — clock-in … → …`) so it's visible the value was
-changed from Odoo. It credits **who** made the edit (Odoo's *last updated by*): the
-linked Discord account if that Odoo user maps to one of our employees, otherwise the
-Odoo user's name.
+When a shift is deleted **in Odoo**, the bot posts an **Approve deletion / Reject**
+prompt (Discord is the source of truth). Approving a shift that has worktime runs the
+**same per-worktime review** (so you can reassign rather than lose it); if that punch
+also had its own approval message open, that message is annotated
+`🗑️ this shift was deleted in Odoo …` rather than removed.
+
+If instead a shift's **time** is edited in Odoo while its approval message is still open,
+the bot appends `☁️ <@editor> updated this in Odoo — clock-in … → …`, crediting **who**
+made the edit (Odoo's *last updated by*): the linked Discord account if that Odoo user
+maps to one of our employees, otherwise the Odoo user's name.
 
 ## Auto-clock-out
 

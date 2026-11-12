@@ -93,6 +93,33 @@ have an **auto-clock-out time** (set with `/setautoclockout`, viewed with
   anyone who legitimately works past their cap (e.g. night/overnight work), so they're
   never auto-clocked-out.
 
+## Dashboard & status indicators
+
+So an admin can see **who's on the clock** without opening each employee's channel,
+there are two at-a-glance indicators, both set up with `/configuredashboard` and both
+**best-effort** (a failure never affects the clock itself):
+
+- **Status board** — a single message in a channel of your choice
+  (`/configuredashboard channel:#…`) listing who's **🟢 clocked in** (each with their
+  since-time), who's **🔴 clocked out**, and the **auto-clock-out counts** (this week /
+  this month). It edits itself after every clock change — but only when the content
+  actually changed, so restarts and background re-renders don't spam edits — and is
+  re-attached automatically when the bot restarts. If the message is deleted it's
+  recreated in the same channel on the next update.
+- **Clock-channel emoji** — with `/configuredashboard channel_emoji:true`, each
+  employee's clock channel gets a **🟢/🔴 prefix** on its name reflecting their current
+  state (`channel_emoji:false` strips them). This is best-effort because **Discord
+  rate-limits channel renames to ~2 per 10 minutes per channel**, so a name may lag a
+  rapid in/out by a bit; the bot never renames a channel whose name is already correct
+  (to not waste a rename), and skips channels that are **shared** by more than one
+  employee or belong to an **archived** employee. Toggle it off with
+  `/configuredashboard channel_emoji:false`; it's off by default
+  (`TIMECARD_CHANNEL_STATUS_EMOJI` blank).
+
+The analytics behind the auto-clock-out counts live in a **separate SQLite file**
+(`analytics.v1.db`), written on its own connection so an analytics write can never block
+or contend with a real timecard write — see [Architecture](Architecture#analytics-store).
+
 ## Weekly reports
 `/timecardreport` builds a multi-sheet Excel workbook (one sheet per employee)
 for a week ending on a Saturday, for a chosen employee group, and posts it to

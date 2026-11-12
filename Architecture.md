@@ -80,6 +80,19 @@ atomic INTEGER rowids (preserving ids).
 `employee_group`, `group_member`, `schema_version`, `odoo_outbox`, `odoo_inbox`,
 `pending_action`. See `schema.sql` for the authoritative definitions.
 
+### Analytics store
+Lightweight usage analytics (currently auto-clock-out counts for the
+[status dashboard](Timecard-System#dashboard--status-indicators)) live in a **separate**
+SQLite file — `database/analytics.v{N}.db` (`analytics.test.v{N}.db` under test) — opened
+on its **own aiosqlite connection** by `cogs/timetracking/analytics.py`. This is
+deliberate: the main DB serializes every write through a single connection/worker thread,
+and a second connection to the *same* file would risk `SQLITE_BUSY` contention, so a
+separate WAL file gets its own worker thread and **can never block or delay a real
+timecard write**. It is **not** part of the main schema/migration chain (its own tiny
+`events` table, versioned independently), and every write is **best-effort** — any failure
+is logged and swallowed. This keeps the timecard hot path strictly prioritized over
+analytics.
+
 ## Versioned `.env`
 
 The `.env` is versioned the same way — see

@@ -114,9 +114,12 @@ there are two at-a-glance indicators, both set up with `/configuredashboard` and
   lag a rapid in/out by a bit; the bot never renames a channel whose name is already
   correct (to not waste a rename), skips channels belonging to an **archived** employee,
   and **skips any channel that holds more than one active clock** (one 🟢/🔴 can't
-  represent two people). Because of that last point, `/createclock` **warns and asks you
-  to confirm** before putting a second employee's clock in a channel that already has one
-  — keeping it one active clock per channel so the emoji always applies. Toggle the emoji
+  represent two people) — logging a **warning to the timecard log channel** (once per
+  channel) naming the employees involved, so a pre-existing shared channel isn't a silent
+  no-op. Because of that, `/createclock` **warns and asks you to confirm** before putting a
+  second employee's clock in a channel that already has one — keeping it one active clock
+  per channel so the emoji always applies. (Enabling the emoji re-scans and re-surfaces any
+  existing shares.) Toggle the emoji
   off with `/configuredashboard channel_emoji:false`; it's off by default
   (`TIMECARD_CHANNEL_STATUS_EMOJI` blank).
 

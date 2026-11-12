@@ -108,12 +108,16 @@ there are two at-a-glance indicators, both set up with `/configuredashboard` and
   recreated in the same channel on the next update.
 - **Clock-channel emoji** — with `/configuredashboard channel_emoji:true`, each
   employee's clock channel gets a **🟢/🔴 prefix** on its name reflecting their current
-  state (`channel_emoji:false` strips them). This is best-effort because **Discord
-  rate-limits channel renames to ~2 per 10 minutes per channel**, so a name may lag a
-  rapid in/out by a bit; the bot never renames a channel whose name is already correct
-  (to not waste a rename), and skips channels that are **shared** by more than one
-  employee or belong to an **archived** employee. Toggle it off with
-  `/configuredashboard channel_emoji:false`; it's off by default
+  state (`channel_emoji:false` strips them). The channel is always identified by its
+  **stored channel id** (`clockChannelId`), never by name. This is best-effort because
+  **Discord rate-limits channel renames to ~2 per 10 minutes per channel**, so a name may
+  lag a rapid in/out by a bit; the bot never renames a channel whose name is already
+  correct (to not waste a rename), skips channels belonging to an **archived** employee,
+  and **skips any channel that holds more than one active clock** (one 🟢/🔴 can't
+  represent two people). Because of that last point, `/createclock` **warns and asks you
+  to confirm** before putting a second employee's clock in a channel that already has one
+  — keeping it one active clock per channel so the emoji always applies. Toggle the emoji
+  off with `/configuredashboard channel_emoji:false`; it's off by default
   (`TIMECARD_CHANNEL_STATUS_EMOJI` blank).
 
 The analytics behind the auto-clock-out counts live in a **separate SQLite file**
